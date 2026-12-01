@@ -735,6 +735,11 @@
                                 </tbody>
                             </table>
                         </div>
+
+                        <!-- Pengesahan Kepala Sekolah pada Halaman Laporan -->
+                        <div id="rep-ks-signature-block" class="px-5 py-6 border-t border-slate-100 bg-slate-50/40 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                            <!-- Dynamic -->
+                        </div>
                     </div>
                 </section>
 
@@ -791,6 +796,39 @@
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kota / Kabupaten</label>
                                     <input type="text" id="set-school-city" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-blue-500 text-sm outline-none">
+                                </div>
+
+                                <!-- Tanda Tangan & Stempel Kepala Sekolah (TTD KS) -->
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div>
+                                            <label class="block text-xs font-bold text-navy-950">Tanda Tangan &amp; Stempel Kepala Sekolah</label>
+                                            <p class="text-[11px] text-slate-400">Otomatis muncul pada setiap laporan &amp; cetak PDF A4</p>
+                                        </div>
+                                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer shrink-0">
+                                            <input type="checkbox" id="set-show-signature" checked onchange="updateSettingsSignaturePreview()" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                                            <span>Tampilkan</span>
+                                        </label>
+                                    </div>
+
+                                    <div id="set-signature-preview-box" class="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-center min-h-[96px]">
+                                        <!-- Dynamic Preview -->
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        <label class="cursor-pointer px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                                            <i class="fa-solid fa-signature"></i> Unggah File Kepsek.png
+                                            <input type="file" id="set-signature-file" accept="image/png,image/webp,image/jpeg" onchange="handleSignatureFileUpload(event)" class="hidden">
+                                        </label>
+                                        <button type="button" onclick="resetPrincipalSignature()" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                                            <i class="fa-solid fa-rotate-left"></i> Reset Default
+                                        </button>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Atau URL Gambar TTD KS (Opsional untuk sinkronisasi)</label>
+                                        <input type="text" id="set-school-signature-url" oninput="handleSignatureUrlInput(this.value)" placeholder="Kepsek.png atau https://..." class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white focus:border-blue-500 text-xs outline-none">
+                                    </div>
                                 </div>
 
                                 <div class="pt-2">
@@ -1201,6 +1239,7 @@
         const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyS0CBe-aPqk1Z7YIUnzbks7eXgNcf8JXAsYD92-POKnkueGa6FjPGMi6UC6ts0krbOlQ/exec';
         const DEFAULT_SCHOOL_NAME = 'SD Muhammadiyah Sudagaran Wonosobo';
         const DEFAULT_SCHOOL_LOGO = 'https://i.ibb.co.com/Q7r6whQv/logo-sekolah1.png';
+        const DEFAULT_PRINCIPAL_SIGNATURE = 'Kepsek.png';
 
         const ASSESSMENT_CATEGORIES = {
             A: {
@@ -1288,6 +1327,9 @@
                 schoolProfile: {
                     name: DEFAULT_SCHOOL_NAME,
                     logoUrl: DEFAULT_SCHOOL_LOGO,
+                    signatureUrl: DEFAULT_PRINCIPAL_SIGNATURE,
+                    signatureDataUrl: '',
+                    showSignature: true,
                     npsn: '20306812',
                     address: 'Jl. Sudagaran No. 1, Wonosobo, Jawa Tengah',
                     principal: 'Drs. Ahmad Hidayat, M.Pd.',
@@ -1590,6 +1632,18 @@
                             parsed.schoolProfile.logoUrl = DEFAULT_SCHOOL_LOGO;
                             migrated = true;
                         }
+                        if (parsed.schoolProfile.signatureUrl === undefined) {
+                            parsed.schoolProfile.signatureUrl = DEFAULT_PRINCIPAL_SIGNATURE;
+                            migrated = true;
+                        }
+                        if (parsed.schoolProfile.signatureDataUrl === undefined) {
+                            parsed.schoolProfile.signatureDataUrl = '';
+                            migrated = true;
+                        }
+                        if (parsed.schoolProfile.showSignature === undefined) {
+                            parsed.schoolProfile.showSignature = true;
+                            migrated = true;
+                        }
                         appState = parsed;
                         if (migrated) saveState(false);
                         return;
@@ -1841,7 +1895,7 @@
         }
 
         function mapLocalProfileToGas(prof) {
-            return {
+            const payload = {
                 schoolName: prof.name || DEFAULT_SCHOOL_NAME,
                 logoUrl: prof.logoUrl || DEFAULT_SCHOOL_LOGO,
                 npsn: prof.npsn || '',
@@ -1849,8 +1903,16 @@
                 principalName: prof.principal || '',
                 principalNip: prof.nip || '',
                 academicYear: prof.period || '',
-                city: prof.city || ''
+                city: prof.city || '',
+                showSignature: prof.showSignature === false ? 'false' : 'true'
             };
+            // Sinkronkan URL TTD KS (atau data PNG ringan di bawah batas sel 48.000 karakter Google Sheets)
+            if (prof.signatureDataUrl && prof.signatureDataUrl.length < 48000) {
+                payload.principalSignatureUrl = prof.signatureDataUrl;
+            } else if (prof.signatureUrl) {
+                payload.principalSignatureUrl = prof.signatureUrl;
+            }
+            return payload;
         }
 
         function applyGasSettingsToProfile(settingsObj) {
@@ -1864,6 +1926,16 @@
             if (settingsObj.principalNip) prof.nip = settingsObj.principalNip;
             if (settingsObj.academicYear) prof.period = settingsObj.academicYear;
             if (settingsObj.city) prof.city = settingsObj.city;
+            if (settingsObj.principalSignatureUrl) {
+                if (String(settingsObj.principalSignatureUrl).startsWith('data:image/')) {
+                    prof.signatureDataUrl = settingsObj.principalSignatureUrl;
+                } else {
+                    prof.signatureUrl = settingsObj.principalSignatureUrl;
+                }
+            }
+            if (settingsObj.showSignature !== undefined && settingsObj.showSignature !== '') {
+                prof.showSignature = String(settingsObj.showSignature).toLowerCase() !== 'false';
+            }
             if (settingsObj.spreadsheetUrl) cloudStatus.spreadsheetUrl = settingsObj.spreadsheetUrl;
             if (settingsObj.photoFolderUrl) cloudStatus.photoFolderUrl = settingsObj.photoFolderUrl;
         }
@@ -2062,6 +2134,7 @@
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
             const styles = {
                 success: 'bg-navy-950 text-white',
@@ -2078,7 +2151,7 @@
             toast.innerHTML = `
                 <i class="fa-solid ${icons[type] || icons.info} text-sm shrink-0"></i>
                 <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
-                <button onclick="this.parentElement.remove()" class="text-white/60 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                <button onclick="this.parentElement.remove()" class="text-white/60 hover:text-white" aria-label="Tutup Notifikasi"><i class="fa-solid fa-xmark"></i></button>
             `;
             container.appendChild(toast);
 
@@ -2098,7 +2171,7 @@
                     reader.onload = (e) => {
                         const img = new Image();
                         img.onload = () => {
-                            const maxDim = 960;
+                            const maxDim = 1280;
                             let w = img.width;
                             let h = img.height;
                             if (w > maxDim || h > maxDim) {
@@ -2114,7 +2187,7 @@
                             canvas.width = w;
                             canvas.height = h;
                             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
                             resolve({
                                 name: file.name,
                                 type: 'image/jpeg',
@@ -2129,7 +2202,7 @@
                     reader.onerror = () => reject(new Error('Gagal membaca gambar.'));
                     reader.readAsDataURL(file);
                 } else {
-                    const maxBytes = isCloudConfigured() ? (5 * 1024 * 1024) : (1.5 * 1024 * 1024);
+                    const maxBytes = isCloudConfigured() ? 5 * 1024 * 1024 : 1.5 * 1024 * 1024;
                     const maxLabel = isCloudConfigured() ? '5 MB' : '1,5 MB';
                     if (file.size > maxBytes) {
                         return reject(new Error(`Ukuran dokumen melebihi ${maxLabel}. Mohon kompres file terlebih dahulu.`));
@@ -2147,6 +2220,113 @@
                     reader.onerror = () => reject(new Error('Gagal membaca dokumen.'));
                     reader.readAsDataURL(file);
                 }
+            });
+        }
+
+        /**
+         * Fallback SVG stempel resmi SD Muhammadiyah Sudagaran Wonosobo + TTD KS
+         * apabila file lokal Kepsek.png belum berada di folder yang sama atau belum diunggah.
+         */
+        let signatureUidCounter = 0;
+        function getFallbackSignatureSvg(heightClass = 'h-20') {
+            const uid = 'ks-sig-' + (++signatureUidCounter);
+            return `
+                <svg viewBox="0 0 420 210" class="${heightClass} w-auto max-w-[220px] mx-auto select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stempel dan Tanda Tangan Kepala Sekolah">
+                    <defs>
+                        <path id="${uid}-top" d="M 30,105 A 75,75 0 1,1 180,105" />
+                        <path id="${uid}-bot" d="M 28,112 A 78,78 0 0,0 182,112" />
+                    </defs>
+                    <!-- Stempel Ungu Majlis Dikdasmen SD Muhammadiyah Sudagaran Wonosobo -->
+                    <g fill="none" stroke="#5b2c86" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+                        <circle cx="105" cy="105" r="98" stroke-width="2.2" />
+                        <circle cx="105" cy="105" r="93" stroke-width="1.2" />
+                        <circle cx="105" cy="105" r="68" stroke-width="1.4" />
+                        <line x1="38" y1="92" x2="172" y2="92" stroke-width="1.3" />
+                        <line x1="38" y1="122" x2="172" y2="122" stroke-width="1.3" />
+                        <!-- Lambang Matahari Muhammadiyah di bagian atas dalam stempel -->
+                        <g transform="translate(105,65)" stroke="#5b2c86">
+                            <circle cx="0" cy="0" r="9" fill="#ffffff" stroke-width="1.3" />
+                            <path d="M 0,-26 L 0,-11 M 0,11 L 0,20 M -22,0 L -11,0 M 11,0 L 22,0 M -16,-16 L -8,-8 M 16,-16 L 8,-8 M -16,12 L -8,7 M 16,12 L 8,7 M -8,-23 L -4,-10 M 8,-23 L 4,-10 M -20,-10 L -10,-4 M 20,-10 L 10,-4" stroke-width="1.7" />
+                            <path d="M -14,13 L 14,13 L 17,24 L -17,24 Z" fill="#5b2c86" stroke="none" opacity="0.88" />
+                        </g>
+                    </g>
+                    <!-- Teks Melingkar & Tengah Stempel -->
+                    <g fill="#5b2c86" font-family="Inter, Arial, sans-serif" font-weight="700" opacity="0.92">
+                        <text font-size="11.2" letter-spacing="0.9">
+                            <textPath href="#${uid}-top" startOffset="50%" text-anchor="middle">MAJLIS PENDIDIKAN DASAR DAN MENENGAH</textPath>
+                        </text>
+                        <text font-size="14" letter-spacing="3.5">
+                            <textPath href="#${uid}-bot" startOffset="50%" text-anchor="middle">WONOSOBO</textPath>
+                        </text>
+                        <text x="34" y="160" font-size="12" text-anchor="middle">&#9733;</text>
+                        <text x="176" y="160" font-size="12" text-anchor="middle">&#9733;</text>
+                        <text x="105" y="105" font-size="10.2" text-anchor="middle" letter-spacing="0.2">SD MUHAMMADIYAH</text>
+                        <text x="105" y="118" font-size="10.5" text-anchor="middle" letter-spacing="0.5">SUDAGARAN</text>
+                    </g>
+                    <!-- Goresan Tanda Tangan Kepala Sekolah -->
+                    <g fill="none" stroke="#09090b" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M 157,67 C 154,53 137,62 121,88 C 102,118 89,144 96,151 C 105,159 144,126 160,113 C 147,131 139,148 148,151 C 165,157 224,106 213,89 C 204,77 175,85 174,83 C 182,66 226,44 238,41 C 234,53 200,82 206,86 C 216,91 275,66 286,78 C 293,86 271,116 288,122 C 316,131 372,94 414,67" stroke-width="3.2" />
+                        <path d="M 299,18 C 290,26 274,40 274,46" stroke-width="3.6" />
+                    </g>
+                </svg>
+            `;
+        }
+
+        /**
+         * Menghasilkan HTML tanda tangan & stempel Kepala Sekolah.
+         * Prioritas: 1) File unggahan pengguna (PNG transparan), 2) URL / Kepsek.png, 3) Fallback SVG stempel+TTD.
+         */
+        function renderPrincipalSignatureHTML(heightClass = 'h-20', overrideProfile = null) {
+            const prof = overrideProfile || appState.schoolProfile || {};
+            if (prof.showSignature === false) {
+                return `<div class="h-16"></div>`;
+            }
+            const sigSrc = (prof.signatureDataUrl || prof.signatureUrl || DEFAULT_PRINCIPAL_SIGNATURE || '').trim();
+            if (!sigSrc) {
+                return `<div class="my-1 flex items-center justify-center">${getFallbackSignatureSvg(heightClass)}</div>`;
+            }
+            return `
+                <div class="my-1 flex items-center justify-center min-h-[76px]">
+                    <img src="${escapeHtml(sigSrc)}" alt="TTD &amp; Stempel Kepala Sekolah"
+                         onerror="this.classList.add('hidden'); if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
+                         class="${heightClass} w-auto max-w-[220px] object-contain mx-auto mix-blend-multiply select-none">
+                    <div class="hidden">${getFallbackSignatureSvg(heightClass)}</div>
+                </div>
+            `;
+        }
+
+        function processSignatureFile(file) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    return reject(new Error('Pilih file gambar PNG/JPG/WebP untuk tanda tangan.'));
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxW = 540;
+                        const maxH = 280;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxW || h > maxH) {
+                            const ratio = Math.min(maxW / w, maxH / h);
+                            w = Math.round(w * ratio);
+                            h = Math.round(h * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.clearRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        // Gunakan PNG agar transparansi stempel dan tanda tangan tetap utuh
+                        resolve(canvas.toDataURL('image/png'));
+                    };
+                    img.onerror = () => reject(new Error('Gagal memproses gambar tanda tangan.'));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error('Gagal membaca file tanda tangan.'));
+                reader.readAsDataURL(file);
             });
         }
 
@@ -3525,6 +3705,7 @@
                 `Menampilkan ${programs.length} program dengan rata-rata capaian ${stats.avgAchievement}%`;
 
             renderReportCharts(stats);
+            renderReportSignatureBlock();
 
             const tbody = document.getElementById('rep-table-body');
             const mobileList = document.getElementById('rep-mobile-list');
@@ -3589,6 +3770,31 @@
                     </div>
                 </div>
             `).join('');
+        }
+
+        function renderReportSignatureBlock() {
+            const container = document.getElementById('rep-ks-signature-block');
+            if (!container) return;
+            const prof = appState.schoolProfile;
+            const todayStr = formatDateID(new Date().toISOString().slice(0, 10));
+            container.innerHTML = `
+                <div class="space-y-1 text-xs text-slate-500">
+                    <p class="font-semibold text-navy-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-stamp text-purple-700"></i> Pengesahan Laporan Kepala Sekolah
+                    </p>
+                    <p class="text-[11px] text-slate-400">TTD &amp; stempel ini otomatis ikut tercetak pada pratinjau dan PDF format A4.</p>
+                    <button type="button" onclick="navigateTo('settings')" class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-600 hover:text-blue-700">
+                        <i class="fa-solid fa-pen-nib"></i> Atur / Ganti TTD KS di Pengaturan
+                    </button>
+                </div>
+                <div class="w-full sm:w-64 text-center text-xs bg-white sm:bg-transparent p-4 sm:p-0 rounded-xl border sm:border-0 border-slate-200/70">
+                    <p class="text-slate-600">${escapeHtml(prof.city)}, ${todayStr}</p>
+                    <p class="font-semibold text-navy-950 mt-0.5">Kepala ${escapeHtml(prof.name)}</p>
+                    ${renderPrincipalSignatureHTML('h-20')}
+                    <p class="font-bold text-navy-950 underline">${escapeHtml(prof.principal)}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${prof.nip ? 'NIP. ' + escapeHtml(prof.nip) : ''}</p>
+                </div>
+            `;
         }
 
         function renderReportCharts(stats) {
@@ -3948,7 +4154,7 @@
                         <div class="w-64 text-center text-xs">
                             <p>${escapeHtml(prof.city)}, ${todayStr}</p>
                             <p class="font-semibold mt-0.5">Kepala ${escapeHtml(prof.name)}</p>
-                            <div class="h-16"></div>
+                            ${renderPrincipalSignatureHTML('h-20')}
                             <p class="font-bold text-navy-950 underline">${escapeHtml(prof.principal)}</p>
                             <p class="text-[11px] text-slate-500 mt-0.5">${prof.nip ? 'NIP. ' + escapeHtml(prof.nip) : ''}</p>
                         </div>
@@ -3995,6 +4201,12 @@
             document.getElementById('set-school-nip').value = p.nip || '';
             document.getElementById('set-school-city').value = p.city || '';
 
+            const sigUrlEl = document.getElementById('set-school-signature-url');
+            const showSigEl = document.getElementById('set-show-signature');
+            if (sigUrlEl) sigUrlEl.value = p.signatureUrl || DEFAULT_PRINCIPAL_SIGNATURE;
+            if (showSigEl) showSigEl.checked = p.showSignature !== false;
+            updateSettingsSignaturePreview();
+
             const gasUrlEl = document.getElementById('set-gas-url');
             const gasKeyEl = document.getElementById('set-gas-key');
             if (gasUrlEl) gasUrlEl.value = gasConfig.url || '';
@@ -4002,6 +4214,62 @@
 
             updateSyncStatusUI();
             updateStorageIndicator();
+        }
+
+        function updateSettingsSignaturePreview() {
+            const box = document.getElementById('set-signature-preview-box');
+            if (!box) return;
+            const showSig = document.getElementById('set-show-signature')?.checked !== false;
+            const urlInput = (document.getElementById('set-school-signature-url')?.value || '').trim();
+            if (!showSig) {
+                box.innerHTML = `<p class="text-[11px] text-slate-400 italic">TTD &amp; stempel disembunyikan (ruang kosong untuk tanda tangan basah)</p>`;
+                return;
+            }
+            box.innerHTML = renderPrincipalSignatureHTML('h-20', {
+                showSignature: true,
+                signatureDataUrl: appState.schoolProfile.signatureDataUrl || '',
+                signatureUrl: urlInput || DEFAULT_PRINCIPAL_SIGNATURE
+            });
+        }
+
+        async function handleSignatureFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                const pngDataUrl = await processSignatureFile(file);
+                appState.schoolProfile.signatureDataUrl = pngDataUrl;
+                appState.schoolProfile.showSignature = true;
+                const showSigEl = document.getElementById('set-show-signature');
+                if (showSigEl) showSigEl.checked = true;
+                updateSettingsSignaturePreview();
+                saveState(false);
+                showToast('File TTD & stempel KS berhasil dimuat. Klik "Simpan Perubahan" untuk menyinkronkan.', 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function handleSignatureUrlInput(val) {
+            // Jika pengguna mengetik URL baru, kosongkan override file lokal agar URL dipakai
+            if (val && val.trim() !== (appState.schoolProfile.signatureUrl || '')) {
+                appState.schoolProfile.signatureDataUrl = '';
+            }
+            updateSettingsSignaturePreview();
+        }
+
+        function resetPrincipalSignature() {
+            appState.schoolProfile.signatureDataUrl = '';
+            appState.schoolProfile.signatureUrl = DEFAULT_PRINCIPAL_SIGNATURE;
+            appState.schoolProfile.showSignature = true;
+            const sigUrlEl = document.getElementById('set-school-signature-url');
+            const showSigEl = document.getElementById('set-show-signature');
+            if (sigUrlEl) sigUrlEl.value = DEFAULT_PRINCIPAL_SIGNATURE;
+            if (showSigEl) showSigEl.checked = true;
+            updateSettingsSignaturePreview();
+            saveState(false);
+            showToast('TTD & stempel KS dikembalikan ke pengaturan default.', 'info');
         }
 
         function updateStorageIndicator() {
@@ -4018,8 +4286,12 @@
 
         async function saveSchoolProfile(event) {
             event.preventDefault();
+            const existingSigDataUrl = appState.schoolProfile.signatureDataUrl || '';
             appState.schoolProfile = {
                 logoUrl: document.getElementById('set-school-logo').value.trim() || DEFAULT_SCHOOL_LOGO,
+                signatureUrl: document.getElementById('set-school-signature-url')?.value.trim() || DEFAULT_PRINCIPAL_SIGNATURE,
+                signatureDataUrl: existingSigDataUrl,
+                showSignature: document.getElementById('set-show-signature')?.checked !== false,
                 name: document.getElementById('set-school-name').value.trim(),
                 npsn: document.getElementById('set-school-npsn').value.trim(),
                 period: document.getElementById('set-school-period').value.trim(),
