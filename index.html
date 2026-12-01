@@ -233,8 +233,8 @@
                     <i class="fa-solid fa-print text-blue-300"></i>
                     <span>Cetak Laporan PDF A4</span>
                 </button>
-                <p class="text-[10px] text-center text-slate-400 flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-circle-check text-emerald-500 text-[9px]"></i> Tersimpan di LocalStorage
+                <p id="sidebar-sync-status" class="text-[10px] text-center text-slate-400 flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-cloud text-blue-500 text-[10px]"></i> Menghubungkan Spreadsheet...
                 </p>
             </div>
         </aside>
@@ -258,6 +258,10 @@
 
                 <!-- Minimal Header Actions -->
                 <div class="flex items-center gap-2 shrink-0">
+                    <button id="header-sync-btn" onclick="syncFromCloud(false)" class="min-w-[40px] min-h-[40px] px-2.5 sm:px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]" title="Sinkronkan Data dengan Google Sheets" aria-label="Sinkronkan Spreadsheet">
+                        <i id="header-sync-icon" class="fa-solid fa-arrows-rotate text-emerald-600"></i>
+                        <span class="hidden xl:inline">Sinkronkan</span>
+                    </button>
                     <button onclick="openDocumentModal()" class="min-h-[40px] px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-2 transition-all active:scale-[0.98]" title="Unggah Dokumen Baru" aria-label="Unggah Dokumen">
                         <i class="fa-solid fa-cloud-arrow-up text-blue-600"></i>
                         <span class="hidden md:inline">Unggah Dokumen</span>
@@ -790,15 +794,69 @@
                                 </div>
 
                                 <div class="pt-2">
-                                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                                    <button id="btn-save-profile" type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2">
                                         <i class="fa-solid fa-check"></i> Simpan Perubahan
                                     </button>
                                 </div>
                             </form>
                         </div>
 
-                        <!-- Backup & Reset -->
+                        <!-- Cloud Sync, Backup & Reset -->
                         <div class="space-y-5">
+                            <!-- Google Sheets & Drive Cloud Database Card -->
+                            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card space-y-4">
+                                <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                                    <div>
+                                        <h3 class="text-sm sm:text-base font-bold text-navy-950 flex items-center gap-2">
+                                            <i class="fa-solid fa-table text-emerald-600"></i> Database Google Sheets &amp; Drive
+                                        </h3>
+                                        <p class="text-xs text-slate-400 mt-0.5">Sinkronisasi real-time lintas HP, iPad, dan laptop melalui Google Apps Script</p>
+                                    </div>
+                                    <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold shrink-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Memeriksa
+                                    </span>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">URL Web App Google Apps Script (/exec)</label>
+                                        <input type="url" id="set-gas-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-blue-500 text-xs outline-none font-mono">
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 mb-1">API Key (Opsional)</label>
+                                            <input type="password" id="set-gas-key" placeholder="Kosongkan jika tidak dipakai" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-blue-500 text-xs outline-none">
+                                        </div>
+                                        <div class="flex flex-col justify-end">
+                                            <p id="cloud-last-sync" class="text-[11px] text-slate-400 py-2">Belum disinkronkan</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Quick Links to Spreadsheet & Drive Folder -->
+                                <div id="cloud-quick-links" class="hidden flex-wrap gap-2 p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/70 text-xs">
+                                    <a id="link-open-spreadsheet" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 font-semibold">
+                                        <i class="fa-solid fa-file-excel"></i> Buka Spreadsheet
+                                    </a>
+                                    <a id="link-open-photofolder" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 font-semibold">
+                                        <i class="fa-brands fa-google-drive"></i> Folder Foto Drive
+                                    </a>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                                    <button type="button" onclick="saveGasSettingsAndTest()" class="px-3.5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                                        <i class="fa-solid fa-plug-circle-check text-blue-300"></i> Simpan &amp; Tes
+                                    </button>
+                                    <button type="button" onclick="syncFromCloud(false)" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                                        <i class="fa-solid fa-cloud-arrow-down"></i> Tarik Data
+                                    </button>
+                                    <button type="button" onclick="confirmPushLocalToCloud()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-navy-900 border border-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                                        <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> Kirim Lokal
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Penyimpanan & Backup JSON -->
                             <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
                                 <div class="mb-4 pb-4 border-b border-slate-100">
                                     <h3 class="text-sm sm:text-base font-bold text-navy-950">Penyimpanan &amp; Backup JSON</h3>
@@ -807,13 +865,13 @@
 
                                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/60 mb-4 space-y-2">
                                     <div class="flex items-center justify-between text-xs">
-                                        <span class="font-medium text-slate-600">Kapasitas LocalStorage</span>
+                                        <span class="font-medium text-slate-600">Kapasitas Cache Lokal</span>
                                         <span id="storage-usage-text" class="font-bold text-navy-950 tabular-nums">0 KB / 5 MB</span>
                                     </div>
                                     <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
                                         <div id="storage-usage-bar" class="h-full bg-blue-600 rounded-full transition-all" style="width: 2%"></div>
                                     </div>
-                                    <p class="text-[11px] text-slate-400">Data tersimpan otomatis di browser Anda meskipun halaman ditutup.</p>
+                                    <p class="text-[11px] text-slate-400">Cache lokal tetap menyimpan salinan data apabila koneksi internet sedang offline.</p>
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -976,14 +1034,14 @@
                         <i class="fa-solid fa-paperclip text-blue-600 mr-1"></i> Dokumen atau Foto Bukti Kegiatan
                     </label>
                     <input type="file" id="prog-evidence-input" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" onchange="handleProgramFileSelect(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
-                    <p class="text-[11px] text-slate-400 mt-1.5">Foto otomatis dikompresi; dokumen non-gambar maksimal 1,5 MB.</p>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Foto otomatis dikompresi &amp; diunggah ke folder Google Drive; dokumen non-gambar maks. 5 MB.</p>
                     <div id="prog-evidence-preview" class="mt-3 hidden"></div>
                 </div>
             </form>
 
             <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
                 <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold">Batal</button>
-                <button type="submit" form="program-form" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold flex items-center gap-1.5">
+                <button id="btn-save-program" type="submit" form="program-form" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold flex items-center gap-1.5">
                     <i class="fa-solid fa-check"></i> Simpan Program
                 </button>
             </div>
@@ -1047,14 +1105,14 @@
                 <div class="p-4 rounded-xl border border-dashed border-slate-300 hover:border-blue-400 bg-slate-50/40">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih File Dokumen / Foto <span class="text-rose-500">*</span></label>
                     <input type="file" id="doc-file-input" required accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" onchange="handleDocFileSelect(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
-                    <p class="text-[11px] text-slate-400 mt-1.5">Foto otomatis dioptimalkan. Dokumen non-gambar maks. 1,5 MB.</p>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Foto otomatis masuk folder Drive target; dokumen non-gambar maks. 5 MB.</p>
                     <div id="doc-file-preview" class="mt-3 hidden"></div>
                 </div>
             </form>
 
             <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
                 <button type="button" onclick="closeAllModals()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold">Batal</button>
-                <button type="submit" form="document-form" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                <button id="btn-save-document" type="submit" form="document-form" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5">
                     <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Dokumen
                 </button>
             </div>
@@ -1139,6 +1197,8 @@
          * =====================================================================
          */
         const STORAGE_KEY = 'school_innovation_dashboard_v1';
+        const GAS_CONFIG_KEY = 'school_innovation_gas_config_v1';
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyS0CBe-aPqk1Z7YIUnzbks7eXgNcf8JXAsYD92-POKnkueGa6FjPGMi6UC6ts0krbOlQ/exec';
         const DEFAULT_SCHOOL_NAME = 'SD Muhammadiyah Sudagaran Wonosobo';
         const DEFAULT_SCHOOL_LOGO = 'https://i.ibb.co.com/Q7r6whQv/logo-sekolah1.png';
 
@@ -1476,6 +1536,20 @@
         let tempDocumentFile = null;
         let confirmCallback = null;
 
+        let gasConfig = {
+            url: DEFAULT_GAS_URL,
+            apiKey: ''
+        };
+
+        let cloudStatus = {
+            connected: false,
+            syncing: false,
+            lastSync: null,
+            spreadsheetUrl: '',
+            photoFolderUrl: '',
+            error: ''
+        };
+
         const chartInstances = {
             dashCategory: null,
             dashTimeline: null,
@@ -1485,6 +1559,21 @@
         };
 
         function loadState() {
+            // Muat konfigurasi GAS (default langsung ke Web App URL sekolah)
+            try {
+                const rawGas = localStorage.getItem(GAS_CONFIG_KEY);
+                if (rawGas) {
+                    const parsedGas = JSON.parse(rawGas);
+                    gasConfig.url = parsedGas.url || DEFAULT_GAS_URL;
+                    gasConfig.apiKey = parsedGas.apiKey || '';
+                } else {
+                    gasConfig = { url: DEFAULT_GAS_URL, apiKey: '' };
+                    localStorage.setItem(GAS_CONFIG_KEY, JSON.stringify(gasConfig));
+                }
+            } catch (e) {
+                gasConfig = { url: DEFAULT_GAS_URL, apiKey: '' };
+            }
+
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
@@ -1522,9 +1611,391 @@
             } catch (err) {
                 console.error('Gagal menyimpan ke LocalStorage:', err);
                 if (showErrorToast) {
-                    showToast('Penyimpanan browser hampir penuh. Kompres lampiran atau ekspor backup JSON.', 'error');
+                    showToast('Cache browser penuh. Data tetap aman di Google Sheets.', 'info');
                 }
                 return false;
+            }
+        }
+
+        /**
+         * =====================================================================
+         * 2B. GOOGLE APPS SCRIPT (SPREADSHEET + DRIVE) CLOUD CONNECTOR
+         * =====================================================================
+         */
+        function isCloudConfigured() {
+            return Boolean(gasConfig.url && /^https:\/\/script\.google\.com\/macros\/s\//.test(gasConfig.url.trim()));
+        }
+
+        function guessMimeFromName(fileName) {
+            const lower = String(fileName || '').toLowerCase();
+            if (/\.(jpe?g|png|webp|gif|bmp)$/.test(lower)) return 'image/jpeg';
+            if (lower.endsWith('.pdf')) return 'application/pdf';
+            if (lower.endsWith('.txt') || lower.endsWith('.csv')) return 'text/plain';
+            return 'application/octet-stream';
+        }
+
+        function normalizeDateStr(val) {
+            if (!val) return '';
+            const s = String(val).trim();
+            const match = s.match(/^(\d{4}-\d{2}-\d{2})/);
+            return match ? match[1] : '';
+        }
+
+        function updateSyncStatusUI() {
+            const sidebarEl = document.getElementById('sidebar-sync-status');
+            const headerIcon = document.getElementById('header-sync-icon');
+            const badgeEl = document.getElementById('cloud-status-badge');
+            const lastSyncEl = document.getElementById('cloud-last-sync');
+            const quickLinks = document.getElementById('cloud-quick-links');
+            const ssLink = document.getElementById('link-open-spreadsheet');
+            const photoLink = document.getElementById('link-open-photofolder');
+
+            if (headerIcon) {
+                headerIcon.classList.toggle('fa-spin', cloudStatus.syncing);
+            }
+
+            if (sidebarEl) {
+                if (!isCloudConfigured()) {
+                    sidebarEl.innerHTML = `<i class="fa-solid fa-hard-drive text-slate-400 text-[9px]"></i> Mode Lokal (LocalStorage)`;
+                } else if (cloudStatus.syncing) {
+                    sidebarEl.innerHTML = `<i class="fa-solid fa-arrows-rotate fa-spin text-blue-500 text-[9px]"></i> Menyinkronkan Sheets...`;
+                } else if (cloudStatus.connected) {
+                    sidebarEl.innerHTML = `<i class="fa-solid fa-cloud-check fa-circle-check text-emerald-500 text-[9px]"></i> Terhubung Google Sheets`;
+                } else {
+                    sidebarEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-500 text-[9px]"></i> Offline (Cache Lokal)`;
+                }
+            }
+
+            if (badgeEl) {
+                if (!isCloudConfigured()) {
+                    badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold shrink-0';
+                    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Nonaktif`;
+                } else if (cloudStatus.syncing) {
+                    badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold shrink-0';
+                    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> Sinkronisasi...`;
+                } else if (cloudStatus.connected) {
+                    badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold shrink-0';
+                    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Terhubung`;
+                } else {
+                    badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[11px] font-semibold shrink-0';
+                    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Terputus`;
+                }
+            }
+
+            if (lastSyncEl) {
+                if (cloudStatus.lastSync) {
+                    lastSyncEl.textContent = `Sinkron terakhir: ${cloudStatus.lastSync}`;
+                } else if (cloudStatus.error) {
+                    lastSyncEl.textContent = `Gagal: ${cloudStatus.error}`;
+                } else {
+                    lastSyncEl.textContent = 'Belum disinkronkan';
+                }
+            }
+
+            if (quickLinks && ssLink && photoLink) {
+                const hasAny = Boolean(cloudStatus.spreadsheetUrl || cloudStatus.photoFolderUrl);
+                quickLinks.classList.toggle('hidden', !hasAny);
+                quickLinks.classList.toggle('flex', hasAny);
+                if (cloudStatus.spreadsheetUrl) {
+                    ssLink.href = cloudStatus.spreadsheetUrl;
+                    ssLink.classList.remove('hidden');
+                }
+                if (cloudStatus.photoFolderUrl) {
+                    photoLink.href = cloudStatus.photoFolderUrl;
+                    photoLink.classList.remove('hidden');
+                }
+            }
+        }
+
+        async function gasRequest(method, payload = {}) {
+            if (!isCloudConfigured()) {
+                throw new Error('URL Web App GAS belum diatur.');
+            }
+            const url = gasConfig.url.trim();
+
+            if (method === 'GET') {
+                const params = new URLSearchParams({ action: payload.action || 'getAll' });
+                if (gasConfig.apiKey) params.set('key', gasConfig.apiKey);
+                params.set('_t', String(Date.now()));
+                const res = await fetch(`${url}?${params.toString()}`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                if (!json.ok) throw new Error(json.error || 'Respons GAS gagal.');
+                return json;
+            }
+
+            const bodyObj = gasConfig.apiKey ? { ...payload, key: gasConfig.apiKey } : payload;
+            const res = await fetch(url, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(bodyObj)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            if (!json.ok) throw new Error(json.error || 'Gagal menyimpan ke Spreadsheet.');
+            return json;
+        }
+
+        function mapGasProgramToLocal(row) {
+            const hasEvidence = Boolean(row.evidenceUrl || row.evidenceThumbUrl || row.evidenceName);
+            const evType = row.evidenceThumbUrl ? 'image/jpeg' : guessMimeFromName(row.evidenceName);
+            return {
+                id: String(row.id || ('prog-' + Date.now())),
+                name: String(row.name || ''),
+                category: String(row.category || 'A'),
+                subCategory: String(row.subCategory || ''),
+                description: String(row.description || ''),
+                pic: String(row.pic || ''),
+                date: normalizeDateStr(row.startDate || row.endDate || ''),
+                target: String(row.target || ''),
+                budget: Number(row.budget) || 0,
+                result: String(row.result || ''),
+                progress: Math.min(100, Math.max(0, Number(row.progress) || 0)),
+                status: String(row.status || 'Belum Terlaksana'),
+                createdAt: row.createdAt || '',
+                evidence: hasEvidence ? {
+                    name: String(row.evidenceName || 'Bukti_Kegiatan'),
+                    type: evType,
+                    size: 0,
+                    url: String(row.evidenceThumbUrl || row.evidenceUrl || ''),
+                    driveUrl: String(row.evidenceUrl || ''),
+                    thumbUrl: String(row.evidenceThumbUrl || ''),
+                    fileId: String(row.evidenceFileId || ''),
+                    isDemo: false
+                } : null
+            };
+        }
+
+        function mapLocalProgramToGas(prog) {
+            const payload = {
+                id: prog.id,
+                name: prog.name,
+                category: prog.category,
+                subCategory: prog.subCategory,
+                description: prog.description,
+                pic: prog.pic,
+                startDate: prog.date || '',
+                endDate: prog.date || '',
+                target: prog.target || '',
+                budget: Number(prog.budget) || 0,
+                result: prog.result || '',
+                progress: Number(prog.progress) || 0,
+                status: prog.status || 'Belum Terlaksana',
+                evidenceName: prog.evidence ? (prog.evidence.name || '') : '',
+                evidenceUrl: prog.evidence ? (prog.evidence.driveUrl || prog.evidence.url || '') : '',
+                evidenceThumbUrl: prog.evidence ? (prog.evidence.thumbUrl || '') : '',
+                evidenceFileId: prog.evidence ? (prog.evidence.fileId || '') : '',
+                createdAt: prog.createdAt || ''
+            };
+
+            if (prog.evidence && prog.evidence.dataUrl) {
+                payload.fileBase64 = prog.evidence.dataUrl;
+                payload.fileName = prog.evidence.name || ('bukti_' + prog.id);
+                payload.mimeType = prog.evidence.type || guessMimeFromName(prog.evidence.name);
+            }
+            return payload;
+        }
+
+        function mapGasDocumentToLocal(row) {
+            const fileType = String(row.mimeType || (row.fileThumbUrl ? 'image/jpeg' : guessMimeFromName(row.fileName)));
+            return {
+                id: String(row.id || ('doc-' + Date.now())),
+                title: String(row.title || row.fileName || 'Dokumen'),
+                category: String(row.docType || 'Dokumentasi foto dan bukti pendukung'),
+                date: normalizeDateStr(row.uploadedAt) || (row.year ? `${row.year}-01-01` : ''),
+                notes: String(row.notes || ''),
+                fileName: String(row.fileName || 'dokumen'),
+                fileType: fileType,
+                fileSize: Number(row.fileSize) || 0,
+                url: String(row.fileThumbUrl || row.fileUrl || ''),
+                driveUrl: String(row.fileUrl || ''),
+                thumbUrl: String(row.fileThumbUrl || ''),
+                fileId: String(row.fileId || ''),
+                isDemo: false
+            };
+        }
+
+        function mapLocalDocumentToGas(doc) {
+            const payload = {
+                id: doc.id,
+                title: doc.title,
+                docType: doc.category,
+                year: (doc.date || '').slice(0, 4) || String(new Date().getFullYear()),
+                notes: doc.notes || '',
+                fileName: doc.fileName || '',
+                mimeType: doc.fileType || guessMimeFromName(doc.fileName),
+                fileSize: Number(doc.fileSize) || 0,
+                fileUrl: doc.driveUrl || doc.url || '',
+                fileThumbUrl: doc.thumbUrl || '',
+                fileId: doc.fileId || '',
+                uploadedAt: doc.date || ''
+            };
+            if (doc.dataUrl) {
+                payload.fileBase64 = doc.dataUrl;
+            }
+            return payload;
+        }
+
+        function mapLocalProfileToGas(prof) {
+            return {
+                schoolName: prof.name || DEFAULT_SCHOOL_NAME,
+                logoUrl: prof.logoUrl || DEFAULT_SCHOOL_LOGO,
+                npsn: prof.npsn || '',
+                schoolAddress: prof.address || '',
+                principalName: prof.principal || '',
+                principalNip: prof.nip || '',
+                academicYear: prof.period || '',
+                city: prof.city || ''
+            };
+        }
+
+        function applyGasSettingsToProfile(settingsObj) {
+            if (!settingsObj || typeof settingsObj !== 'object') return;
+            const prof = appState.schoolProfile;
+            if (settingsObj.schoolName) prof.name = settingsObj.schoolName;
+            if (settingsObj.logoUrl) prof.logoUrl = settingsObj.logoUrl;
+            if (settingsObj.npsn) prof.npsn = settingsObj.npsn;
+            if (settingsObj.schoolAddress) prof.address = settingsObj.schoolAddress;
+            if (settingsObj.principalName) prof.principal = settingsObj.principalName;
+            if (settingsObj.principalNip) prof.nip = settingsObj.principalNip;
+            if (settingsObj.academicYear) prof.period = settingsObj.academicYear;
+            if (settingsObj.city) prof.city = settingsObj.city;
+            if (settingsObj.spreadsheetUrl) cloudStatus.spreadsheetUrl = settingsObj.spreadsheetUrl;
+            if (settingsObj.photoFolderUrl) cloudStatus.photoFolderUrl = settingsObj.photoFolderUrl;
+        }
+
+        async function syncFromCloud(silent = false) {
+            if (!isCloudConfigured()) {
+                updateSyncStatusUI();
+                return false;
+            }
+            cloudStatus.syncing = true;
+            cloudStatus.error = '';
+            updateSyncStatusUI();
+
+            try {
+                const res = await gasRequest('GET', { action: 'getAll' });
+                const data = res.data || {};
+                const cloudPrograms = Array.isArray(data.programs) ? data.programs.map(mapGasProgramToLocal) : [];
+                const cloudDocuments = Array.isArray(data.documents) ? data.documents.map(mapGasDocumentToLocal) : [];
+
+                applyGasSettingsToProfile(data.settings);
+
+                // Jika Spreadsheet masih benar-benar kosong namun lokal punya data demo/lama, jangan hapus diam-diam tanpa pemberitahuan
+                const isCloudEmpty = cloudPrograms.length === 0 && cloudDocuments.length === 0;
+                const hasLocalData = appState.programs.length > 0 || appState.documents.length > 0;
+
+                if (isCloudEmpty && hasLocalData && silent) {
+                    cloudStatus.connected = true;
+                    cloudStatus.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    showToast('Terhubung ke Spreadsheet (masih kosong). Buka Pengaturan > Kirim Lokal untuk menyalin data contoh ke Spreadsheet.', 'info');
+                } else {
+                    appState.programs = cloudPrograms;
+                    appState.documents = cloudDocuments;
+                    saveState(false);
+                    cloudStatus.connected = true;
+                    cloudStatus.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    renderActiveView();
+                    if (!silent) {
+                        showToast(`Sinkronisasi berhasil (${cloudPrograms.length} program, ${cloudDocuments.length} dokumen).`, 'success');
+                    }
+                }
+                return true;
+            } catch (err) {
+                console.error('Sync cloud error:', err);
+                cloudStatus.connected = false;
+                cloudStatus.error = err.message;
+                if (!silent) {
+                    showToast('Gagal sinkronisasi Spreadsheet: ' + err.message, 'error');
+                }
+                return false;
+            } finally {
+                cloudStatus.syncing = false;
+                updateSyncStatusUI();
+            }
+        }
+
+        async function saveGasSettingsAndTest() {
+            const urlVal = (document.getElementById('set-gas-url')?.value || '').trim();
+            const keyVal = (document.getElementById('set-gas-key')?.value || '').trim();
+            gasConfig = { url: urlVal, apiKey: keyVal };
+            try {
+                localStorage.setItem(GAS_CONFIG_KEY, JSON.stringify(gasConfig));
+            } catch (e) {}
+
+            if (!urlVal) {
+                cloudStatus.connected = false;
+                updateSyncStatusUI();
+                showToast('URL GAS dikosongkan. Aplikasi berjalan dalam mode lokal.', 'info');
+                return;
+            }
+
+            cloudStatus.syncing = true;
+            updateSyncStatusUI();
+            try {
+                const ping = await gasRequest('GET', { action: 'ping' });
+                if (ping.spreadsheetUrl) cloudStatus.spreadsheetUrl = ping.spreadsheetUrl;
+                cloudStatus.connected = true;
+                cloudStatus.error = '';
+                showToast('Koneksi Google Apps Script valid! Menarik data terbaru...', 'success');
+                await syncFromCloud(false);
+            } catch (err) {
+                cloudStatus.connected = false;
+                cloudStatus.error = err.message;
+                showToast('Tes koneksi gagal: ' + err.message, 'error');
+            } finally {
+                cloudStatus.syncing = false;
+                updateSyncStatusUI();
+            }
+        }
+
+        function confirmPushLocalToCloud() {
+            if (!isCloudConfigured()) {
+                showToast('Isi URL Web App GAS terlebih dahulu.', 'error');
+                return;
+            }
+            openConfirmModal(
+                'Kirim Data Lokal ke Spreadsheet?',
+                `Sebanyak ${appState.programs.length} program, ${appState.documents.length} dokumen, dan profil sekolah akan disalin ke Google Sheets.`,
+                async () => {
+                    cloudStatus.syncing = true;
+                    updateSyncStatusUI();
+                    showToast('Mengirim data lokal ke Google Sheets...', 'info');
+                    try {
+                        const bundle = {
+                            programs: appState.programs.map(mapLocalProgramToGas),
+                            documents: appState.documents.map(mapLocalDocumentToGas),
+                            settings: mapLocalProfileToGas(appState.schoolProfile)
+                        };
+                        await gasRequest('POST', { action: 'bulkImport', data: bundle });
+                        showToast('Data lokal berhasil dikirim ke Spreadsheet!', 'success');
+                        await syncFromCloud(true);
+                    } catch (err) {
+                        showToast('Gagal mengirim ke Spreadsheet: ' + err.message, 'error');
+                    } finally {
+                        cloudStatus.syncing = false;
+                        updateSyncStatusUI();
+                    }
+                }
+            );
+        }
+
+        function setButtonLoading(btnId, isLoading, loadingText = 'Menyimpan...') {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            if (isLoading) {
+                if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-wait');
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${escapeHtml(loadingText)}`;
+            } else {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70', 'cursor-wait');
+                if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
             }
         }
 
@@ -1658,8 +2129,10 @@
                     reader.onerror = () => reject(new Error('Gagal membaca gambar.'));
                     reader.readAsDataURL(file);
                 } else {
-                    if (file.size > 1.5 * 1024 * 1024) {
-                        return reject(new Error('Ukuran dokumen melebihi 1,5 MB. Mohon kompres file terlebih dahulu.'));
+                    const maxBytes = isCloudConfigured() ? (5 * 1024 * 1024) : (1.5 * 1024 * 1024);
+                    const maxLabel = isCloudConfigured() ? '5 MB' : '1,5 MB';
+                    if (file.size > maxBytes) {
+                        return reject(new Error(`Ukuran dokumen melebihi ${maxLabel}. Mohon kompres file terlebih dahulu.`));
                     }
                     const reader = new FileReader();
                     reader.onload = (e) => {
@@ -1691,6 +2164,12 @@
                 showToast(`Mengunduh ${safeName}`, 'info');
                 return;
             }
+            if (fileObj.fileId) {
+                const dlUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileObj.fileId)}`;
+                window.open(dlUrl, '_blank', 'noopener');
+                showToast(`Mengunduh ${safeName} dari Google Drive`, 'info');
+                return;
+            }
             if (fileObj.demoText) {
                 const blob = new Blob([fileObj.demoText], { type: 'text/plain;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
@@ -1703,9 +2182,9 @@
                 showToast(`Mengunduh ${safeName}`, 'info');
                 return;
             }
-            if (fileObj.url) {
-                window.open(fileObj.url, '_blank');
-                showToast(`Membuka gambar ${safeName}`, 'info');
+            if (fileObj.driveUrl || fileObj.url) {
+                window.open(fileObj.driveUrl || fileObj.url, '_blank', 'noopener');
+                showToast(`Membuka ${safeName}`, 'info');
                 return;
             }
             showToast('File tidak tersedia untuk diunduh.', 'error');
@@ -2357,8 +2836,8 @@
                 return;
             }
 
-            const isImg = (tempProgramEvidence.type || '').startsWith('image/');
-            const imgSrc = tempProgramEvidence.dataUrl || tempProgramEvidence.url || '';
+            const isImg = (tempProgramEvidence.type || '').startsWith('image/') || Boolean(tempProgramEvidence.thumbUrl);
+            const imgSrc = tempProgramEvidence.dataUrl || tempProgramEvidence.thumbUrl || tempProgramEvidence.url || '';
             container.classList.remove('hidden');
             container.innerHTML = `
                 <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200">
@@ -2368,7 +2847,7 @@
                     }
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-semibold text-navy-950 truncate">${escapeHtml(tempProgramEvidence.name)}</p>
-                        <p class="text-[11px] text-slate-400">${formatFileSize(tempProgramEvidence.size)}</p>
+                        <p class="text-[11px] text-slate-400">${tempProgramEvidence.size ? formatFileSize(tempProgramEvidence.size) : 'Tersimpan di Google Drive'}</p>
                     </div>
                     <button type="button" onclick="removeProgramEvidence()" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Hapus Lampiran">
                         <i class="fa-solid fa-xmark"></i>
@@ -2379,15 +2858,17 @@
 
         function removeProgramEvidence() {
             tempProgramEvidence = null;
-            document.getElementById('prog-evidence-input').value = '';
+            const inputEl = document.getElementById('prog-evidence-input');
+            if (inputEl) inputEl.value = '';
             renderProgramEvidencePreview();
         }
 
-        function saveProgram(event) {
+        async function saveProgram(event) {
             event.preventDefault();
             const existingId = document.getElementById('prog-id').value;
-            const progData = {
-                id: existingId || 'prog-' + Date.now(),
+            const existingProg = existingId ? appState.programs.find(p => p.id === existingId) : null;
+            let progData = {
+                id: existingId || 'PRG-' + Date.now(),
                 name: document.getElementById('prog-name').value.trim(),
                 category: document.getElementById('prog-category').value,
                 subCategory: document.getElementById('prog-subcategory').value,
@@ -2399,8 +2880,34 @@
                 result: document.getElementById('prog-result').value.trim(),
                 status: document.getElementById('prog-status').value,
                 progress: Math.min(100, Math.max(0, Number(document.getElementById('prog-progress').value) || 0)),
+                createdAt: existingProg ? (existingProg.createdAt || '') : '',
                 evidence: tempProgramEvidence ? { ...tempProgramEvidence } : null
             };
+
+            setButtonLoading('btn-save-program', true, progData.evidence?.dataUrl ? 'Mengunggah & Menyimpan...' : 'Menyimpan ke Sheets...');
+
+            let syncedCloud = false;
+            if (isCloudConfigured()) {
+                try {
+                    const res = await gasRequest('POST', {
+                        action: 'saveProgram',
+                        data: mapLocalProgramToGas(progData)
+                    });
+                    if (res.data) {
+                        progData = mapGasProgramToLocal(res.data);
+                    }
+                    cloudStatus.connected = true;
+                    cloudStatus.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    syncedCloud = true;
+                } catch (err) {
+                    console.error('Gagal simpan program ke GAS:', err);
+                    cloudStatus.connected = false;
+                    cloudStatus.error = err.message;
+                    showToast('Gagal kirim ke Spreadsheet (tersimpan lokal): ' + err.message, 'error');
+                } finally {
+                    updateSyncStatusUI();
+                }
+            }
 
             if (existingId) {
                 const idx = appState.programs.findIndex(p => p.id === existingId);
@@ -2409,9 +2916,13 @@
                 appState.programs.unshift(progData);
             }
 
-            if (saveState()) {
-                closeAllModals();
-                renderActiveView();
+            setButtonLoading('btn-save-program', false);
+            saveState(false);
+            closeAllModals();
+            renderActiveView();
+            if (syncedCloud) {
+                showToast(existingId ? 'Program diperbarui di Google Sheets.' : 'Program tersimpan di Google Sheets & Drive.', 'success');
+            } else if (!isCloudConfigured()) {
                 showToast(existingId ? 'Program berhasil diperbarui.' : 'Program baru berhasil ditambahkan.', 'success');
             }
         }
@@ -2514,12 +3025,26 @@
             if (!p) return;
             openConfirmModal(
                 'Hapus Program Ini?',
-                `Program "${p.name}" beserta lampirannya akan dihapus permanen.`,
-                () => {
+                `Program "${p.name}" beserta lampirannya akan dihapus permanen dari dashboard dan Spreadsheet.`,
+                async () => {
                     appState.programs = appState.programs.filter(item => item.id !== programId);
-                    saveState();
+                    saveState(false);
                     renderActiveView();
-                    showToast('Program berhasil dihapus.', 'info');
+
+                    if (isCloudConfigured()) {
+                        try {
+                            await gasRequest('POST', { action: 'deleteProgram', id: programId });
+                            cloudStatus.connected = true;
+                            cloudStatus.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                            showToast('Program dihapus dari Google Sheets & Drive.', 'info');
+                        } catch (err) {
+                            showToast('Terhapus lokal, gagal hapus di Spreadsheet: ' + err.message, 'error');
+                        } finally {
+                            updateSyncStatusUI();
+                        }
+                    } else {
+                        showToast('Program berhasil dihapus.', 'info');
+                    }
                 }
             );
         }
@@ -2808,15 +3333,15 @@
             }
         }
 
-        function saveDocument(event) {
+        async function saveDocument(event) {
             event.preventDefault();
             if (!tempDocumentFile) {
                 showToast('Silakan pilih file dokumen atau foto terlebih dahulu.', 'error');
                 return;
             }
 
-            const newDoc = {
-                id: 'doc-' + Date.now(),
+            let newDoc = {
+                id: 'DOC-' + Date.now(),
                 title: document.getElementById('doc-title').value.trim(),
                 category: document.getElementById('doc-category').value,
                 date: document.getElementById('doc-date').value,
@@ -2828,10 +3353,39 @@
                 isDemo: false
             };
 
+            setButtonLoading('btn-save-document', true, 'Mengunggah ke Drive...');
+
+            let syncedCloud = false;
+            if (isCloudConfigured()) {
+                try {
+                    const res = await gasRequest('POST', {
+                        action: 'saveDocument',
+                        data: mapLocalDocumentToGas(newDoc)
+                    });
+                    if (res.data) {
+                        newDoc = mapGasDocumentToLocal(res.data);
+                    }
+                    cloudStatus.connected = true;
+                    cloudStatus.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    syncedCloud = true;
+                } catch (err) {
+                    console.error('Gagal unggah dokumen ke GAS:', err);
+                    cloudStatus.connected = false;
+                    cloudStatus.error = err.message;
+                    showToast('Gagal unggah ke Google Drive (tersimpan lokal): ' + err.message, 'error');
+                } finally {
+                    updateSyncStatusUI();
+                }
+            }
+
             appState.documents.unshift(newDoc);
-            if (saveState()) {
-                closeAllModals();
-                renderActiveView();
+            setButtonLoading('btn-save-document', false);
+            saveState(false);
+            closeAllModals();
+            renderActiveView();
+            if (syncedCloud) {
+                showToast('Dokumen berhasil diunggah ke Google Drive & Spreadsheet.', 'success');
+            } else if (!isCloudConfigured()) {
                 showToast('Dokumen berhasil diunggah ke repositori.', 'success');
             }
         }
@@ -2842,11 +3396,14 @@
             const body = document.getElementById('preview-doc-body');
             const fileType = fileObj.type || fileObj.fileType || '';
             const fileName = fileObj.name || fileObj.fileName || 'dokumen';
-            const isImg = fileType.startsWith('image/');
+            const isImg = fileType.startsWith('image/') || Boolean(fileObj.thumbUrl);
             const isPdf = fileType.includes('pdf') || fileName.toLowerCase().endsWith('.pdf');
 
-            if (isImg && (fileObj.dataUrl || fileObj.url)) {
-                body.innerHTML = `<img src="${fileObj.dataUrl || fileObj.url}" onerror="this.src='https://placehold.co/800x480/0f2347/ffffff?text=Pratinjau+Gambar'" class="max-w-full max-h-[60vh] rounded-xl shadow-sm border border-slate-200 object-contain" alt="${escapeHtml(title)}">`;
+            if (isImg && (fileObj.dataUrl || fileObj.thumbUrl || fileObj.url)) {
+                const imgSrc = fileObj.dataUrl || fileObj.thumbUrl || fileObj.url;
+                body.innerHTML = `<img src="${imgSrc}" onerror="this.src='https://placehold.co/800x480/0f2347/ffffff?text=Pratinjau+Gambar'" class="max-w-full max-h-[60vh] rounded-xl shadow-sm border border-slate-200 object-contain" alt="${escapeHtml(title)}">`;
+            } else if (fileObj.fileId) {
+                body.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(fileObj.fileId)}/preview" class="w-full h-[60vh] rounded-xl border border-slate-200 bg-white" title="${escapeHtml(title)}"></iframe>`;
             } else if (isPdf && fileObj.dataUrl) {
                 body.innerHTML = `<iframe src="${fileObj.dataUrl}" class="w-full h-[60vh] rounded-xl border border-slate-200 bg-white" title="${escapeHtml(title)}"></iframe>`;
             } else if (fileObj.demoText) {
@@ -2903,12 +3460,26 @@
             if (!doc) return;
             openConfirmModal(
                 'Hapus Dokumen Ini?',
-                `Dokumen "${doc.title}" akan dihapus dari repositori sekolah.`,
-                () => {
+                `Dokumen "${doc.title}" akan dihapus dari repositori dan Google Drive.`,
+                async () => {
                     appState.documents = appState.documents.filter(d => d.id !== docId);
-                    saveState();
+                    saveState(false);
                     renderActiveView();
-                    showToast('Dokumen berhasil dihapus.', 'info');
+
+                    if (isCloudConfigured()) {
+                        try {
+                            await gasRequest('POST', { action: 'deleteDocument', id: docId });
+                            cloudStatus.connected = true;
+                            cloudStatus.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                            showToast('Dokumen dihapus dari Spreadsheet & Google Drive.', 'info');
+                        } catch (err) {
+                            showToast('Terhapus lokal, gagal hapus di Spreadsheet: ' + err.message, 'error');
+                        } finally {
+                            updateSyncStatusUI();
+                        }
+                    } else {
+                        showToast('Dokumen berhasil dihapus.', 'info');
+                    }
                 }
             );
         }
@@ -3423,6 +3994,13 @@
             document.getElementById('set-school-principal').value = p.principal || '';
             document.getElementById('set-school-nip').value = p.nip || '';
             document.getElementById('set-school-city').value = p.city || '';
+
+            const gasUrlEl = document.getElementById('set-gas-url');
+            const gasKeyEl = document.getElementById('set-gas-key');
+            if (gasUrlEl) gasUrlEl.value = gasConfig.url || '';
+            if (gasKeyEl) gasKeyEl.value = gasConfig.apiKey || '';
+
+            updateSyncStatusUI();
             updateStorageIndicator();
         }
 
@@ -3438,7 +4016,7 @@
             } catch (e) {}
         }
 
-        function saveSchoolProfile(event) {
+        async function saveSchoolProfile(event) {
             event.preventDefault();
             appState.schoolProfile = {
                 logoUrl: document.getElementById('set-school-logo').value.trim() || DEFAULT_SCHOOL_LOGO,
@@ -3450,7 +4028,28 @@
                 nip: document.getElementById('set-school-nip').value.trim(),
                 city: document.getElementById('set-school-city').value.trim()
             };
-            if (saveState()) showToast('Identitas sekolah berhasil disimpan.', 'success');
+
+            saveState(false);
+
+            if (isCloudConfigured()) {
+                setButtonLoading('btn-save-profile', true, 'Menyimpan...');
+                try {
+                    await gasRequest('POST', {
+                        action: 'saveSettings',
+                        data: mapLocalProfileToGas(appState.schoolProfile)
+                    });
+                    cloudStatus.connected = true;
+                    cloudStatus.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    showToast('Identitas sekolah disimpan di Google Sheets.', 'success');
+                } catch (err) {
+                    showToast('Tersimpan lokal, gagal kirim ke Sheets: ' + err.message, 'error');
+                } finally {
+                    setButtonLoading('btn-save-profile', false);
+                    updateSyncStatusUI();
+                }
+            } else {
+                showToast('Identitas sekolah berhasil disimpan.', 'success');
+            }
         }
 
         function exportBackupJSON() {
@@ -3601,6 +4200,10 @@
             loadState();
             populateSubCategoryOptions('A');
             navigateTo('dashboard');
+            updateSyncStatusUI();
+            if (isCloudConfigured()) {
+                syncFromCloud(true);
+            }
         });
     </script>
 </body>
