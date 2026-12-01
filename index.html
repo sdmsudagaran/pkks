@@ -550,9 +550,14 @@
                             <h3 class="text-sm sm:text-base font-bold text-navy-950">Matriks Kategori &amp; Indikator Penilaian</h3>
                             <p class="text-xs text-slate-400 mt-0.5">Pemetaan 4 bidang utama dan 23 sub-indikator pengembangan inovasi dan digitalisasi sekolah</p>
                         </div>
-                        <span id="cat-coverage-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold shrink-0">
-                            0 / 23 Indikator Terpenuhi
-                        </span>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button id="btn-seed-sdm-programs" onclick="seedSdmProgramsToMatrix()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all" title="Pastikan seluruh 23 program inovasi SD Muhammadiyah Sudagaran masuk ke Matriks &amp; Spreadsheet">
+                                <i class="fa-solid fa-wand-magic-sparkles text-blue-300"></i> Sinkron 23 Program SDM
+                            </button>
+                            <span id="cat-coverage-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">
+                                0 / 23 Indikator Terpenuhi
+                            </span>
+                        </div>
                     </div>
 
                     <div id="categories-matrix-container" class="space-y-5">
@@ -782,6 +787,16 @@
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Alamat Lengkap</label>
                                     <input type="text" id="set-school-address" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-blue-500 text-sm outline-none">
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Kepala Sekolah</label>
+                                        <input type="text" id="set-school-principal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-blue-500 text-sm outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">NIP / NBM Kepala Sekolah</label>
+                                        <input type="text" id="set-school-nip" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-blue-500 text-sm outline-none">
+                                    </div>
                                 </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
@@ -1327,8 +1342,360 @@
             'Dokumentasi foto dan bukti pendukung'
         ];
 
+        function getSdmInnovationPrograms() {
+            return [
+                {
+                    id: 'prog-sdm-01',
+                    name: 'Pembuatan Web Sekolah',
+                    category: 'B',
+                    subCategory: 'Website dan email sekolah',
+                    description: 'Perancangan dan peluncuran website resmi SD Muhammadiyah Sudagaran Wonosobo sebagai pusat informasi profil sekolah, berita kegiatan, pengumuman akademik, serta kanal publikasi prestasi kepada orang tua dan masyarakat.',
+                    pic: 'Tim Pengelola TIK & Humas Sekolah',
+                    date: '2025-07-18',
+                    target: 'Website sekolah aktif 24 jam, responsif di HP dan desktop, terindeks mesin pencari, serta rutin memuat publikasi kegiatan dan informasi resmi sekolah.',
+                    budget: 3500000,
+                    result: 'Website resmi sekolah telah selesai dibuat dan aktif digunakan sebagai portal informasi utama, publikasi berita kegiatan, dan etalase program unggulan sekolah.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-02',
+                    name: 'Pembuatan Aplikasi Pembayaran Sudagaran Pay',
+                    category: 'B',
+                    subCategory: 'Digitalisasi manajemen sekolah',
+                    description: 'Pengembangan aplikasi pembayaran digital "Sudagaran Pay" untuk mengelola pencatatan SPP, administrasi kegiatan, kuitansi digital, dan rekapitulasi keuangan siswa secara cepat, akurat, dan transparan.',
+                    pic: 'Bendahara Sekolah & Tim Pengelola TIK',
+                    date: '2025-08-20',
+                    target: '100% transaksi pembayaran siswa tercatat secara digital dengan bukti pembayaran otomatis serta laporan keuangan real-time bagi sekolah dan wali murid.',
+                    budget: 5000000,
+                    result: 'Aplikasi Sudagaran Pay telah selesai dikembangkan dan diimplementasikan sehingga proses pencatatan pembayaran dan pelaporan keuangan berjalan tertib serta transparan.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-03',
+                    name: 'Pembuatan Sistem Smart-PMB (Penerimaan Murid Baru Terpadu)',
+                    category: 'B',
+                    subCategory: 'Kerja sama dan promosi digital',
+                    description: 'Pembangunan sistem Smart-PMB yang memuat layanan Penerimaan Murid Baru secara lengkap dan detail, mulai dari informasi jalur pendaftaran, formulir daring, unggah berkas, verifikasi panitia, penjadwalan observasi, hingga pengumuman hasil seleksi.',
+                    pic: 'Panitia PMB & Tim Pengelola TIK',
+                    date: '2025-09-15',
+                    target: 'Seluruh alur pendaftaran murid baru terdokumentasi dalam satu sistem daring yang mudah diakses orang tua, meminimalkan kesalahan input, dan memperluas jangkauan promosi digital sekolah.',
+                    budget: 4500000,
+                    result: 'Sistem Smart-PMB telah rampung dengan fitur pendaftaran lengkap, pemantauan status berkas secara detail, dan rekap data calon peserta didik secara otomatis.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-04',
+                    name: 'Pembuatan Aplikasi Mutqin (Kategori Tahfiz)',
+                    category: 'D',
+                    subCategory: 'Program unggulan sekolah',
+                    description: 'Pengembangan aplikasi "Mutqin" untuk mendukung program unggulan tahfiz Al-Qur\'an melalui pencatatan setoran hafalan, muraja\'ah, penilaian kelancaran dan tajwid, serta pemantauan capaian juz siswa secara berkala.',
+                    pic: 'Koordinator Program Tahfiz & Tim TIK',
+                    date: '2025-10-12',
+                    target: '100% progres hafalan Al-Qur\'an peserta didik tercatat terstruktur per surat/ayat sehingga guru tahfiz dan orang tua dapat memantau target mutqin secara akurat.',
+                    budget: 3500000,
+                    result: 'Aplikasi Mutqin kategori tahfiz telah selesai dibuat dan digunakan untuk merekam riwayat setoran, evaluasi kelancaran, serta rekap capaian hafalan siswa.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-05',
+                    name: 'Pembuatan Sistem Sudagaran Smart Ecosystem',
+                    category: 'B',
+                    subCategory: 'Pengelolaan sistem informasi manajemen',
+                    description: 'Pembangunan ekosistem digital terintegrasi "Sudagaran Smart Ecosystem" yang menghubungkan layanan akademik, manajemen sekolah, pembayaran, pembelajaran, dan pelaporan dalam satu arsitektur sistem informasi manajemen sekolah.',
+                    pic: 'Koordinator SIM & Tim Pengembang Digital',
+                    date: '2025-11-18',
+                    target: 'Terwujudnya satu gerbang ekosistem digital sekolah yang menyatukan berbagai aplikasi internal agar pengelolaan data lebih efisien, sinkron, dan mudah diakses warga sekolah.',
+                    budget: 7500000,
+                    result: 'Sistem Sudagaran Smart Ecosystem telah selesai dibangun dan menjadi payung integrasi utama bagi seluruh layanan aplikasi digital di SD Muhammadiyah Sudagaran Wonosobo.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-06',
+                    name: 'Pembuatan Sistem Sudagaran Smart Teacher',
+                    category: 'C',
+                    subCategory: 'Pengembangan budaya inovatif',
+                    description: 'Pengembangan sistem "Sudagaran Smart Teacher" sebagai ruang kerja digital pendidik untuk mendukung administrasi pembelajaran, jurnal mengajar, pengelolaan perangkat ajar, serta penguatan budaya kerja guru yang adaptif dan inovatif.',
+                    pic: 'Waka Kurikulum & Tim Pengelola TIK',
+                    date: '2026-01-14',
+                    target: 'Minimal 95% guru memanfaatkan sistem Sudagaran Smart Teacher untuk administrasi harian dan inovasi layanan pembelajaran secara konsisten.',
+                    budget: 4500000,
+                    result: 'Sistem Sudagaran Smart Teacher telah selesai dibuat dan aktif membantu guru menyederhanakan administrasi serta mendorong budaya kerja digital yang inovatif.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-07',
+                    name: 'Aplikasi Berbasis AI "Talk to Hanna"',
+                    category: 'A',
+                    subCategory: 'Penciptaan perubahan dan inovasi',
+                    description: 'Penciptaan inovasi aplikasi berbasis kecerdasan artifisial (AI) "Talk to Hanna" sebagai asisten interaktif yang mendukung latihan komunikasi, literasi digital, serta layanan informasi cerdas bagi warga sekolah.',
+                    pic: 'Tim Inovasi & Pengembang TIK Sekolah',
+                    date: '2026-02-19',
+                    target: 'Menghadirkan terobosan aplikasi berbasis AI yang aman, edukatif, dan mudah dioperasikan oleh siswa maupun guru sebagai pembeda inovasi sekolah.',
+                    budget: 5000000,
+                    result: 'Aplikasi berbasis AI "Talk to Hanna" telah selesai dibangun dan dapat digunakan sebagai media interaksi cerdas untuk meningkatkan antusiasme belajar dan literasi teknologi.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-08',
+                    name: 'Pembuatan Aplikasi Sukses FTBI (Penulisan Aksara Jawa)',
+                    category: 'C',
+                    subCategory: 'Pembudayaan kreativitas',
+                    description: 'Pengembangan aplikasi edukatif "Sukses FTBI" yang berfokus pada pelatihan membaca dan menulis aksara Jawa guna menumbuhkan kecintaan terhadap budaya lokal sekaligus mempersiapkan peserta didik menghadapi Festival Tunas Bahasa Ibu (FTBI).',
+                    pic: 'Guru Bahasa Jawa & Pembina FTBI',
+                    date: '2026-04-16',
+                    target: 'Siswa mampu berlatih penulisan aksara Jawa secara interaktif dan mandiri sehingga meningkatkan kesiapan serta kreativitas siswa dalam ajang FTBI.',
+                    budget: 3000000,
+                    result: 'Aplikasi Sukses FTBI penulisan aksara Jawa telah selesai dibuat dan dimanfaatkan sebagai media latihan interaktif pelestarian budaya serta pembinaan lomba FTBI.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-09',
+                    name: 'Pembuatan Aplikasi CBT-TKA',
+                    category: 'D',
+                    subCategory: 'Data hasil ujian sekolah',
+                    description: 'Pembuatan aplikasi Computer Based Test Tes Kemampuan Akademik (CBT-TKA) untuk menyelenggarakan latihan dan evaluasi ujian berbasis komputer lengkap dengan koreksi otomatis serta pemetaan capaian hasil belajar siswa.',
+                    pic: 'Tim Evaluasi Akademik & Pengelola TIK',
+                    date: '2026-05-11',
+                    target: 'Pelaksanaan asesmen dan tryout TKA berjalan berbasis komputer dengan hasil nilai serta analisis butir soal yang langsung terekam secara objektif dan cepat.',
+                    budget: 4500000,
+                    result: 'Aplikasi CBT-TKA telah selesai dibuat dan siap mendukung pelaksanaan evaluasi akademik berbasis komputer serta penyajian data hasil ujian secara akurat.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-10',
+                    name: 'Pembuatan Media Pembelajaran Cakra-Sains',
+                    category: 'B',
+                    subCategory: 'Pemanfaatan TIK dalam pembelajaran',
+                    description: 'Pengembangan media pembelajaran interaktif "Cakra-Sains" berbasis TIK yang memvisualisasikan konsep ilmu pengetahuan alam secara menarik, kontekstual, dan mudah dipahami peserta didik sekolah dasar.',
+                    pic: 'Tim Guru Sains (IPAS) & Pengembang Media',
+                    date: '2026-07-24',
+                    target: 'Tersedianya media pembelajaran sains interaktif yang meningkatkan keterlibatan aktif siswa dan pemahaman konsep IPAS di dalam kelas.',
+                    budget: 3500000,
+                    result: 'Media pembelajaran Cakra-Sains telah selesai dikembangkan dan digunakan sebagai sumber belajar digital interaktif dalam pembelajaran sains di kelas.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-11',
+                    name: 'Pembuatan Aplikasi PKKS',
+                    category: 'D',
+                    subCategory: 'Laporan target dan capaian',
+                    description: 'Pembuatan aplikasi Penilaian Kinerja Kepala Sekolah (PKKS) untuk mengorganisasi komponen penilaian, instrumen indikator mutu, bukti fisik dokumen, serta rekapitulasi laporan target dan capaian kinerja manajerial sekolah.',
+                    pic: 'Kepala Sekolah & Tim Penjaminan Mutu',
+                    date: '2026-09-22',
+                    target: 'Seluruh bukti dukung dan laporan capaian indikator PKKS tertata rapi secara digital sehingga mempermudah audit mutu dan penilaian kinerja tahunan.',
+                    budget: 4000000,
+                    result: 'Aplikasi PKKS telah selesai dibuat dan digunakan untuk menghimpun instrumen, bukti fisik, serta pelaporan target dan capaian kinerja sekolah secara sistematis.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-12',
+                    name: 'Pembuatan Aplikasi Telusur Prestasi Siswa',
+                    category: 'A',
+                    subCategory: 'Peningkatan potensi dan prestasi sekolah',
+                    description: 'Pengembangan aplikasi "Telusur Prestasi Siswa" untuk mendata, menelusuri riwayat kejuaraan akademik maupun non-akademik, menyimpan arsip sertifikat, dan memetakan talenta peserta didik secara berkelanjutan.',
+                    pic: 'Waka Kesiswaan & Tim Pengelola TIK',
+                    date: '2026-10-28',
+                    target: '100% data prestasi siswa tingkat sekolah hingga nasional terarsip rapi, mudah ditelusuri kapan saja, dan menjadi dasar pembinaan talenta unggulan.',
+                    budget: 3500000,
+                    result: 'Aplikasi Telusur Prestasi Siswa telah selesai dibuat dan mempermudah pendataan, pencarian rekam jejak prestasi, serta pelaporan capaian kejuaraan siswa.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-13',
+                    name: 'Sosialisasi Visi Transformasi Digital & Roadmap Sudagaran Smart Ecosystem',
+                    category: 'A',
+                    subCategory: 'Pemahaman dan tujuan perubahan sekolah',
+                    description: 'Lokakarya penyelarasan visi dan pemahaman seluruh guru, tenaga kependidikan, serta komite sekolah mengenai arah perubahan sekolah berbasis digital dan penguatan karakter Islami melalui ekosistem aplikasi SD Muhammadiyah Sudagaran Wonosobo.',
+                    pic: 'Kepala Sekolah & Tim Pengembang Sekolah',
+                    date: '2025-07-10',
+                    target: '100% pendidik, tenaga kependidikan, dan pengurus komite memahami tujuan strategis transformasi digital serta berkomitmen melaksanakan program perubahan sekolah.',
+                    budget: 3000000,
+                    result: 'Workshop visi perubahan dan sosialisasi roadmap Sudagaran Smart Ecosystem telah terlaksana dan disepakati oleh seluruh warga sekolah serta komite.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-14',
+                    name: 'Optimalisasi Lab Komputer, Studio Mini & Pojok Literasi Digital Sudagaran',
+                    category: 'A',
+                    subCategory: 'Pemanfaatan potensi sekolah',
+                    description: 'Pemanfaatan aset ruang dan fasilitas sekolah menjadi laboratorium produksi media Cakra-Sains, ruang praktik CBT-TKA, latihan aksara Jawa Sukses FTBI, serta studio konten publikasi Web Sekolah dan Smart-PMB.',
+                    pic: 'Waka Sarpras & Tim Pengelola TIK',
+                    date: '2025-08-08',
+                    target: 'Seluruh fasilitas strategis sekolah termanfaatkan aktif untuk mendukung produksi media ajar digital, praktik inovasi siswa, dan publikasi sekolah minimal 5 sesi/pekan.',
+                    budget: 6500000,
+                    result: 'Laboratorium komputer, studio mini dokumentasi, dan pojok literasi digital aktif digunakan untuk pengembangan konten Cakra-Sains, latihan CBT-TKA, serta siaran informasi sekolah.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-15',
+                    name: 'Program Market Day & Koperasi Siswa Cashless Terintegrasi Sudagaran Pay',
+                    category: 'A',
+                    subCategory: 'Jiwa kewirausahaan warga sekolah',
+                    description: 'Pembinaan jiwa kewirausahaan Islami warga sekolah melalui kegiatan Market Day rutin dan pengelolaan koperasi mini siswa dengan dukungan transaksi non-tunai yang selaras dengan ekosistem pembayaran digital Sudagaran Pay.',
+                    pic: 'Koordinator Kewirausahaan & Bendahara Sekolah',
+                    date: '2025-10-25',
+                    target: 'Minimal 85% siswa berpartisipasi aktif dalam praktik wirausaha kreatif dengan pencatatan transaksi tertib serta literasi keuangan digital sejak dini.',
+                    budget: 4000000,
+                    result: 'Kegiatan Market Day dan praktik koperasi siswa cashless berjalan antusias dengan keterlibatan aktif siswa, guru pendamping, serta dukungan wali murid.',
+                    progress: 95,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-16',
+                    name: 'Pengembangan Modul Parenting Digital & Integrasi Notifikasi Wali Murid',
+                    category: 'A',
+                    subCategory: 'Pengembangan program baru',
+                    description: 'Pengembangan layanan baru berbasis ekosistem digital yang menghubungkan informasi setoran hafalan Mutqin, status pembayaran Sudagaran Pay, kehadiran, serta catatan Telusur Prestasi Siswa langsung kepada orang tua secara berkala.',
+                    pic: 'Tim Pengembang Sistem & Humas Sekolah',
+                    date: '2026-03-12',
+                    target: 'Terbangunnya portal dan notifikasi parenting digital yang memudahkan wali murid memantau perkembangan akademik, tahfiz, administrasi, dan prestasi putra-putrinya.',
+                    budget: 4500000,
+                    result: 'Modul notifikasi perkembangan siswa dan integrasi informasi wali murid telah diuji coba pada sebagian besar kelas dan terus disempurnakan.',
+                    progress: 85,
+                    status: 'Sedang Berjalan',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-17',
+                    name: 'Penguatan Infrastruktur Jaringan Internet & Perangkat Lab Pendukung CBT-TKA',
+                    category: 'B',
+                    subCategory: 'Fasilitas komputer dan jaringan internet',
+                    description: 'Peningkatan kapasitas jaringan internet fiber optic, pemerataan titik Wi-Fi ruang kelas, dan peremajaan perangkat komputer/Chromebook guna mendukung kelancaran aplikasi CBT-TKA, Talk to Hanna, Cakra-Sains, dan Sudagaran Smart Teacher.',
+                    pic: 'Teknisi Jaringan & Waka Sarpras',
+                    date: '2025-09-05',
+                    target: '100% ruang kelas dan laboratorium komputer terjangkau jaringan internet stabil dengan kesiapan perangkat optimal untuk pembelajaran digital dan asesmen CBT-TKA.',
+                    budget: 12500000,
+                    result: 'Upgrade perangkat jaringan, penambahan access point kelas, dan pemeliharaan unit komputer laboratorium selesai dilaksanakan sehingga koneksi internet stabil.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-18',
+                    name: 'Pembentukan Tim Pengelola TIK & Pelatihan Admin Sudagaran Smart Ecosystem',
+                    category: 'B',
+                    subCategory: 'SDM dan penugasan pengelola TIK',
+                    description: 'Penetapan Surat Tugas resmi tim pengelola TIK dan SIM sekolah disertai pelatihan teknis pengelolaan Web Sekolah, Smart-PMB, Sudagaran Pay, Mutqin, pencadangan data cloud, serta tata kelola keamanan informasi.',
+                    pic: 'Kepala Sekolah & Koordinator SIM',
+                    date: '2025-08-01',
+                    target: 'Terbentuknya tim pengelola TIK bersurat tugas resmi dengan uraian tugas jelas serta 100% admin mampu mengoperasikan dan memelihara seluruh aplikasi sekolah secara mandiri.',
+                    budget: 3000000,
+                    result: 'SK dan surat tugas Tim Pengelola TIK dan SIM telah ditetapkan; seluruh operator dan koordinator aplikasi telah mengikuti bimbingan teknis pengelolaan sistem.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-19',
+                    name: 'Implementasi Harian Aplikasi Mutqin, Cakra-Sains & Talk to Hanna di Kelas',
+                    category: 'C',
+                    subCategory: 'Pemanfaatan hasil inovasi',
+                    description: 'Pemanfaatan nyata produk-produk inovasi digital sekolah dalam kegiatan belajar mengajar harian, meliputi pencatatan tahfiz di Mutqin, eksplorasi IPAS menggunakan Cakra-Sains, latihan aksara Jawa Sukses FTBI, dan interaksi AI Talk to Hanna.',
+                    pic: 'Waka Kurikulum & Guru Kelas',
+                    date: '2026-06-18',
+                    target: 'Minimal 90% rombongan belajar memanfaatkan produk aplikasi inovasi sekolah secara rutin dan terjadwal setiap pekan dalam proses pembelajaran.',
+                    budget: 2500000,
+                    result: 'Seluruh kelas telah mengintegrasikan penggunaan Mutqin, Cakra-Sains, Sukses FTBI, dan Talk to Hanna secara terjadwal dengan respon belajar siswa yang sangat positif.',
+                    progress: 95,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-20',
+                    name: 'Pemeliharaan, Evaluasi Berkala & Keberlanjutan Sudagaran Smart Ecosystem',
+                    category: 'C',
+                    subCategory: 'Keberlanjutan program inovasi',
+                    description: 'Penyusunan SOP pemeliharaan sistem tahunan, audit kualitas layanan aplikasi, backup rutin basis data Spreadsheet & Google Drive, serta penganggaran pengembangan berkelanjutan agar seluruh program inovasi terus berjalan lintas tahun ajaran.',
+                    pic: 'Kepala Sekolah, Bendahara & Tim TIK',
+                    date: '2026-11-05',
+                    target: 'Tersedianya SOP pemeliharaan berkala, jadwal backup cloud rutin, evaluasi kepuasan pengguna, serta alokasi anggaran keberlanjutan di dalam RKAS tahun berikutnya.',
+                    budget: 5000000,
+                    result: 'Jadwal pemeliharaan bulanan, sistem pencadangan data cloud otomatis, serta rencana pembaruan fitur telah ditetapkan dan masuk dalam rancangan RKAS tahun berikutnya.',
+                    progress: 90,
+                    status: 'Sedang Berjalan',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-21',
+                    name: 'Penyusunan Rencana Pengembangan Sekolah (RPS) Berbasis Digital & Mutu Islami',
+                    category: 'D',
+                    subCategory: 'Rencana Pengembangan Sekolah (RPS)',
+                    description: 'Penyusunan dokumen induk RPS 4 tahun SD Muhammadiyah Sudagaran Wonosobo berbasis Rapor Pendidikan yang menyinergikan penguatan karakter Islami, program tahfiz Mutqin, prestasi akademik/non-akademik, dan Sudagaran Smart Ecosystem.',
+                    pic: 'Kepala Sekolah & Tim Pengembang RPS',
+                    date: '2025-07-22',
+                    target: 'Dokumen RPS jangka menengah tersusun lengkap, disahkan bersama komite dan Majelis Dikdasmen, serta menjadi acuan seluruh program pengembangan sekolah.',
+                    budget: 4500000,
+                    result: 'Dokumen RPS 2025–2029 telah selesai disusun, disahkan, dan dijadikan pedoman pelaksanaan seluruh 23 indikator pengembangan sekolah.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-22',
+                    name: 'Layanan Pendampingan Siswa, Helpdesk Digital & Penanganan Kasus Sekolah Ramah Anak',
+                    category: 'D',
+                    subCategory: 'Penanganan masalah dan kasus',
+                    description: 'Penyediaan mekanisme pencatatan, pendampingan, dan penyelesaian masalah belajar siswa, aspirasi wali murid, serta helpdesk kendala teknis aplikasi sekolah secara cepat, empatik, dan terdokumentasi sesuai prinsip Sekolah Ramah Anak.',
+                    pic: 'Tim Kesiswaan / BK & TPPK Sekolah',
+                    date: '2026-08-14',
+                    target: '100% kendala belajar siswa, masukan wali murid, dan laporan teknis layanan digital ditangani sesuai SOP dengan catatan tindak lanjut yang tuntas dan terdokumentasi.',
+                    budget: 2500000,
+                    result: 'Layanan pendampingan siswa, komunikasi mediasi wali murid, serta helpdesk teknis ekosistem digital berjalan responsif dan seluruh penanganan tercatat rapi.',
+                    progress: 95,
+                    status: 'Terlaksana',
+                    evidence: null
+                },
+                {
+                    id: 'prog-sdm-23',
+                    name: 'Kompilasi Portofolio & Dokumentasi Hasil Pengembangan Ekosistem Inovasi Sekolah',
+                    category: 'D',
+                    subCategory: 'Dokumen hasil pengembangan',
+                    description: 'Penyusunan portofolio resmi, panduan penggunaan aplikasi, arsip SK, pedoman sistem informasi, serta kompilasi laporan hasil pengembangan 12+ produk digital sekolah sebagai bukti fisik PKKS, akreditasi, dan diseminasi praktik baik.',
+                    pic: 'Tim Penjaminan Mutu & Operator SIM',
+                    date: '2026-11-18',
+                    target: '100% program dan aplikasi inovasi memiliki dokumen hasil pengembangan, panduan teknis, dan bukti implementasi yang tersusun rapi di repositori dokumen dan siap cetak A4.',
+                    budget: 3000000,
+                    result: 'Portofolio dokumentasi hasil pengembangan Sudagaran Smart Ecosystem, buku panduan singkat, serta arsip bukti kegiatan telah terhimpun lengkap dan terintegrasi di dashboard.',
+                    progress: 100,
+                    status: 'Terlaksana',
+                    evidence: null
+                }
+            ];
+        }
+
         function getDefaultDemoState() {
             return {
+                sdmProgramsSeeded: true,
+                sdmPrograms23Seeded: true,
                 schoolProfile: {
                     name: DEFAULT_SCHOOL_NAME,
                     logoUrl: DEFAULT_SCHOOL_LOGO,
@@ -1343,230 +1710,79 @@
                     city: 'Wonosobo',
                     approvalDate: ''
                 },
-                programs: [
-                    {
-                        id: 'prog-demo-1',
-                        name: 'Penyusunan & Evaluasi Rencana Pengembangan Sekolah (RPS) 4 Tahun',
-                        category: 'D',
-                        subCategory: 'Rencana Pengembangan Sekolah (RPS)',
-                        description: 'Penyusunan dokumen strategis pengembangan sekolah jangka menengah bersama komite, guru, dan pengawas sekolah berbasis Rapor Pendidikan.',
-                        pic: 'Drs. Ahmad Hidayat, M.Pd.',
-                        date: '2025-07-22',
-                        target: 'Dokumen RPS 2025–2029 disahkan dinas dan 100% tim pengembang memahami indikator mutu.',
-                        budget: 8500000,
-                        result: 'Dokumen RPS selesai disusun, disosialisasikan kepada seluruh warga sekolah, dan disahkan oleh komite.',
-                        progress: 100,
-                        status: 'Terlaksana',
-                        evidence: {
-                            name: 'Ringkasan_Pengesahan_RPS_2025.txt',
-                            type: 'text/plain',
-                            size: 1240,
-                            isDemo: true,
-                            demoText: 'BERITA ACARA PENGESAHAN RPS 2025-2029\nSD Muhammadiyah Sudagaran Wonosobo\nTanggal: 22 Juli 2025\nHasil: Dokumen RPS telah disahkan bersama Komite Sekolah dan Tim Pengembang Kurikulum.'
-                        }
-                    },
-                    {
-                        id: 'prog-demo-2',
-                        name: 'Koperasi Digital & Inkubator Bisnis Siswa (EduPreneur Mart)',
-                        category: 'A',
-                        subCategory: 'Jiwa kewirausahaan warga sekolah',
-                        description: 'Pelatihan kewirausahaan praktis dan pengelolaan unit produksi siswa menggunakan sistem kasir QRIS dan pembukuan digital.',
-                        pic: 'Rina Kartika, S.E., M.Pd.',
-                        date: '2025-08-18',
-                        target: 'Minimal 120 siswa terlibat aktif dan omzet unit usaha siswa tumbuh 25% per semester.',
-                        budget: 18500000,
-                        result: '145 siswa aktif dalam 12 kelompok usaha kuliner & kriya; sistem kasir digital beroperasi penuh.',
-                        progress: 100,
-                        status: 'Terlaksana',
-                        evidence: {
-                            name: 'Dokumentasi_EduPreneur_Mart.png',
-                            type: 'image/png',
-                            size: 48200,
-                            isDemo: true,
-                            url: 'https://placehold.co/800x480/0f2347/ffffff?text=EduPreneur+Mart+Siswa'
-                        }
-                    },
-                    {
-                        id: 'prog-demo-3',
-                        name: 'Pengembangan Green House Hidroponik Berbasis IoT',
-                        category: 'A',
-                        subCategory: 'Pemanfaatan potensi sekolah',
-                        description: 'Optimalisasi lahan kosong sekolah menjadi laboratorium hidroponik otomatis dengan sensor kelembapan dan nutrisi berbasis mikrokontroler.',
-                        pic: 'Ir. Bambang Sutrisno',
-                        date: '2025-09-25',
-                        target: 'Terbangun 1 unit green house produktif dengan 400 lubang tanam dan panen berkala tiap bulan.',
-                        budget: 24000000,
-                        result: 'Green house beroperasi dengan sensor otomatis; telah menghasilkan 3 siklus panen selada organik.',
-                        progress: 95,
-                        status: 'Terlaksana',
-                        evidence: {
-                            name: 'Foto_GreenHouse_Hidroponik_IoT.png',
-                            type: 'image/png',
-                            size: 51400,
-                            isDemo: true,
-                            url: 'https://placehold.co/800x480/1d4385/ffffff?text=Green+House+Hidroponik+IoT'
-                        }
-                    },
-                    {
-                        id: 'prog-demo-4',
-                        name: 'Implementasi Sistem Informasi Manajemen Sekolah Terpadu (SIM-Sekolah)',
-                        category: 'B',
-                        subCategory: 'Digitalisasi manajemen sekolah',
-                        description: 'Integrasi presensi siswa-guru, persuratan digital, inventaris sarpras, dan pelaporan keuangan sekolah dalam satu portal terpadu.',
-                        pic: 'Fajar Nugroho, S.Kom.',
-                        date: '2025-10-14',
-                        target: '100% layanan administrasi surat, presensi, dan aset berjalan tanpa kertas (paperless).',
-                        budget: 35000000,
-                        result: 'Modul presensi, surat-menyurat, dan sarpras telah aktif digunakan oleh 96% pendidik dan tendik.',
-                        progress: 95,
-                        status: 'Terlaksana',
-                        evidence: {
-                            name: 'Laporan_GoLive_SIM_Sekolah.txt',
-                            type: 'text/plain',
-                            size: 1680,
-                            isDemo: true,
-                            demoText: 'LAPORAN IMPLEMENTASI SIM-SEKOLAH\nModul Aktif: Presensi QR, E-Surat, Inventaris Aset.\nTingkat Adopsi Pengguna: 96% Guru & Tenaga Kependidikan.'
-                        }
-                    },
-                    {
-                        id: 'prog-demo-5',
-                        name: 'Upgrade Jaringan Fiber Optic & Optimalisasi LMS Pembelajaran',
-                        category: 'B',
-                        subCategory: 'Fasilitas komputer dan jaringan internet',
-                        description: 'Penambahan bandwidth internet menjadi 300 Mbps, pemasangan access point di 24 ruang kelas, dan integrasi bank soal pada LMS sekolah.',
-                        pic: 'Fajar Nugroho, S.Kom.',
-                        date: '2025-11-20',
-                        target: 'Seluruh ruang kelas terjangkau Wi-Fi stabil dan minimal 85% mata pelajaran memiliki kelas LMS.',
-                        budget: 42000000,
-                        result: '18 dari 24 ruang kelas sudah terpasang access point baru; 72% mata pelajaran sudah mengunggah modul LMS.',
-                        progress: 75,
-                        status: 'Sedang Berjalan',
-                        evidence: null
-                    },
-                    {
-                        id: 'prog-demo-6',
-                        name: 'Revitalisasi Website Sekolah, Email Resmi & Promosi Digital',
-                        category: 'B',
-                        subCategory: 'Website dan email sekolah',
-                        description: 'Pembaruan tampilan website sch.id, aktivasi email resmi guru-siswa, serta pengelolaan konten prestasi sekolah di media sosial.',
-                        pic: 'Dewi Lestari, S.Pd.',
-                        date: '2026-01-15',
-                        target: 'Website aktif terindeks mesin pencari, 100% guru memiliki email domain sekolah, publikasi minimal 8 berita/bulan.',
-                        budget: 12000000,
-                        result: 'Website versi baru telah diluncurkan beserta 68 akun email resmi guru dan kanal berita prestasi.',
-                        progress: 90,
-                        status: 'Terlaksana',
-                        evidence: {
-                            name: 'Tangkapan_Layar_Website_Sekolah.png',
-                            type: 'image/png',
-                            size: 42100,
-                            isDemo: true,
-                            url: 'https://placehold.co/800x480/2563eb/ffffff?text=Portal+Website+Sekolah+Resmi'
-                        }
-                    },
-                    {
-                        id: 'prog-demo-7',
-                        name: 'Festival Karya Inovasi & Pameran Sains Siswa (InnoFest)',
-                        category: 'C',
-                        subCategory: 'Pembudayaan kreativitas',
-                        description: 'Ajang tahunan pameran produk inovasi teknologi tepat guna, karya ilmiah remaja, dan seni kreatif siswa yang mengundang orang tua & mitra DUDI.',
-                        pic: 'Siti Aminah, M.Pd.',
-                        date: '2026-02-24',
-                        target: 'Minimal 30 karya inovasi kelas dipamerkan dan 5 karya terbaik didaftarkan ke lomba tingkat provinsi.',
-                        budget: 20000000,
-                        result: 'Tahap kurasi proposal karya inovasi telah mencapai 36 tim peserta; persiapan pameran sedang berlangsung.',
-                        progress: 65,
-                        status: 'Sedang Berjalan',
-                        evidence: null
-                    },
-                    {
-                        id: 'prog-demo-8',
-                        name: 'Klinik Akademik & Analisis Mutu Hasil Ujian Sekolah',
-                        category: 'D',
-                        subCategory: 'Data hasil ujian sekolah',
-                        description: 'Pemetaan capaian nilai ujian sekolah per kompetensi dasar dan pelaksanaan bimbingan intensif peningkatan literasi serta numerasi.',
-                        pic: 'Drs. Hendra Wijaya',
-                        date: '2026-04-10',
-                        target: 'Kenaikan rata-rata nilai ujian sekolah minimal 7,5% dibandingkan tahun ajaran sebelumnya.',
-                        budget: 15000000,
-                        result: 'Instrumen pemetaan diagnostik telah disusun; pelaksanaan klinik akademik dijadwalkan bulan April.',
-                        progress: 25,
-                        status: 'Belum Terlaksana',
-                        evidence: null
-                    }
-                ],
+                programs: getSdmInnovationPrograms(),
                 documents: [
                     {
                         id: 'doc-demo-1',
                         title: 'Rencana Pengembangan Sekolah (RPS) Periode 2025–2029',
                         category: 'RPS',
                         date: '2025-07-22',
-                        notes: 'Dokumen induk rencana strategis pengembangan mutu akademik, sarpras, dan digitalisasi sekolah.',
+                        notes: 'Dokumen induk rencana strategis pengembangan mutu akademik, program tahfiz, dan Sudagaran Smart Ecosystem.',
                         fileName: 'RPS_SDM_Sudagaran_Wonosobo_2025_2029.txt',
                         fileType: 'text/plain',
                         fileSize: 2150,
                         isDemo: true,
-                        demoText: 'RENCANA PENGEMBANGAN SEKOLAH (RPS) 2025-2029\nSD Muhammadiyah Sudagaran Wonosobo\n\nVisi: Mewujudkan sekolah unggul, berkarakter Islami, inovatif, dan berdaya saing digital.\nPrioritas 1: Penguatan Inovasi & Kewirausahaan.\nPrioritas 2: Transformasi Digital & SIM Sekolah.\nPrioritas 3: Budaya Kreatif Berkelanjutan.'
+                        demoText: 'RENCANA PENGEMBANGAN SEKOLAH (RPS) 2025-2029\nSD Muhammadiyah Sudagaran Wonosobo\n\nVisi: Mewujudkan sekolah unggul, berkarakter Islami, inovatif, dan berdaya saing digital.\nPrioritas 1: Penguatan Program Tahfiz (Mutqin) & Prestasi Siswa.\nPrioritas 2: Transformasi Digital (Sudagaran Smart Ecosystem, Smart-PMB, Sudagaran Pay, Smart Teacher).\nPrioritas 3: Inovasi Pembelajaran & AI (Cakra-Sains, Sukses FTBI, CBT-TKA, Talk to Hanna).'
                     },
                     {
                         id: 'doc-demo-2',
-                        title: 'SK & Surat Tugas Pengelola TIK dan SIM Sekolah',
+                        title: 'SK & Surat Tugas Tim Pengelola TIK dan Sudagaran Smart Ecosystem',
                         category: 'Surat tugas pengelola TIK dan SIM',
-                        date: '2025-08-04',
-                        notes: 'SK Kepala Sekolah Nomor 421.3/118/2025 tentang Tim Pengelola Infrastruktur TIK, LMS, dan SIM.',
-                        fileName: 'SK_Tim_Pengelola_TIK_SIM_2025.txt',
-                        fileType: 'text/plain',
-                        fileSize: 1540,
-                        isDemo: true,
-                        demoText: 'SURAT TUGAS PENGELOLA TIK DAN SIM\nNomor: 421.3/118/2025\n\nMenugaskan:\n1. Fajar Nugroho, S.Kom. (Koordinator SIM & Jaringan)\n2. Dewi Lestari, S.Pd. (Admin Website & Publikasi Digital)\n3. Agus Setiawan, A.Md. (Teknisi Laboratorium Komputer)'
-                    },
-                    {
-                        id: 'doc-demo-3',
-                        title: 'Pedoman Operasional Sistem Informasi Manajemen Sekolah',
-                        category: 'Pedoman sistem informasi sekolah',
-                        date: '2025-10-15',
-                        notes: 'SOP penggunaan portal SIM-Sekolah, manajemen hak akses, dan kebijakan keamanan data.',
-                        fileName: 'Pedoman_SOP_SIM_Sekolah_v2.txt',
-                        fileType: 'text/plain',
-                        fileSize: 1890,
-                        isDemo: true,
-                        demoText: 'PEDOMAN SISTEM INFORMASI SEKOLAH\nBab 1: Tata Kelola Akun & Hak Akses\nBab 2: Prosedur Backup Data Berkala\nBab 3: Layanan Administrasi Digital & E-Presensi'
-                    },
-                    {
-                        id: 'doc-demo-4',
-                        title: 'Rekapitulasi Data Hasil Ujian Sekolah & Evaluasi Mutu',
-                        category: 'Data hasil ujian',
-                        date: '2025-12-18',
-                        notes: 'Analisis rata-rata nilai per mata pelajaran semester gasal sebagai dasar tindak lanjut.',
-                        fileName: 'Analisis_Hasil_Ujian_Semester_Gasal.txt',
-                        fileType: 'text/plain',
-                        fileSize: 1420,
-                        isDemo: true,
-                        demoText: 'DATA HASIL UJIAN SEKOLAH SEMESTER GASAL 2025/2026\nRata-rata Literasi: 84,6\nRata-rata Numerasi: 81,2\nTingkat Ketuntasan Klasikal: 94,5%'
-                    },
-                    {
-                        id: 'doc-demo-5',
-                        title: 'Laporan Target dan Capaian Program Inovasi Triwulan III',
-                        category: 'Laporan target dan capaian',
-                        date: '2026-01-28',
-                        notes: 'Evaluasi serapan anggaran dan ketercapaian indikator keberhasilan program inovasi.',
-                        fileName: 'Laporan_Target_Capaian_TW3.txt',
+                        date: '2025-08-01',
+                        notes: 'SK Kepala Sekolah tentang Tim Pengembang Aplikasi, Operator Website, Smart-PMB, dan Pengelola SIM Sekolah.',
+                        fileName: 'SK_Tim_Pengelola_TIK_SIM_Sudagaran.txt',
                         fileType: 'text/plain',
                         fileSize: 1620,
                         isDemo: true,
-                        demoText: 'LAPORAN TARGET DAN CAPAIAN TRIWULAN III\nTotal Program Terpantau: 8 Program\nProgram Terlaksana: 5 Program\nRata-rata Capaian Pengembangan Sekolah: 80,6%'
+                        demoText: 'SURAT TUGAS PENGELOLA TIK DAN SIM\nSD Muhammadiyah Sudagaran Wonosobo\n\nMenugaskan Tim Pengelola Ekosistem Digital untuk mengelola:\n1. Website Sekolah & Smart-PMB\n2. Sudagaran Pay & Sudagaran Smart Teacher\n3. Mutqin, CBT-TKA, Cakra-Sains, Sukses FTBI, Talk to Hanna, PKKS & Telusur Prestasi.'
+                    },
+                    {
+                        id: 'doc-demo-3',
+                        title: 'Pedoman Sistem Informasi & Panduan Sudagaran Smart Ecosystem',
+                        category: 'Pedoman sistem informasi sekolah',
+                        date: '2026-02-12',
+                        notes: 'SOP tata kelola hak akses, keamanan data cloud, serta panduan penggunaan 12 aplikasi inovasi sekolah.',
+                        fileName: 'Pedoman_Sudagaran_Smart_Ecosystem.txt',
+                        fileType: 'text/plain',
+                        fileSize: 1940,
+                        isDemo: true,
+                        demoText: 'PEDOMAN SISTEM INFORMASI SEKOLAH\nSD Muhammadiyah Sudagaran Wonosobo\nBab 1: Arsitektur Sudagaran Smart Ecosystem\nBab 2: Panduan Sudagaran Pay, Smart-PMB & Smart Teacher\nBab 3: Prosedur Backup Cloud & Keamanan Data'
+                    },
+                    {
+                        id: 'doc-demo-4',
+                        title: 'Analisis Data Hasil Ujian & Asesmen Aplikasi CBT-TKA',
+                        category: 'Data hasil ujian',
+                        date: '2026-05-04',
+                        notes: 'Rekapitulasi nilai dan pemetaan kompetensi siswa hasil pelaksanaan ujian berbasis komputer CBT-TKA.',
+                        fileName: 'Analisis_Hasil_CBT_TKA_2026.txt',
+                        fileType: 'text/plain',
+                        fileSize: 1480,
+                        isDemo: true,
+                        demoText: 'DATA HASIL UJIAN CBT-TKA 2026\nSD Muhammadiyah Sudagaran Wonosobo\nRata-rata Literasi: 86,4\nRata-rata Numerasi: 83,8\nTingkat Ketuntasan Klasikal: 96,2%'
+                    },
+                    {
+                        id: 'doc-demo-5',
+                        title: 'Laporan Target & Capaian Program Inovasi (Integrasi PKKS)',
+                        category: 'Laporan target dan capaian',
+                        date: '2026-11-10',
+                        notes: 'Rekapitulasi capaian 23 indikator penilaian pengembangan sekolah beserta 12 produk aplikasi digital unggulan.',
+                        fileName: 'Laporan_Target_Capaian_PKKS_2026.txt',
+                        fileType: 'text/plain',
+                        fileSize: 1710,
+                        isDemo: true,
+                        demoText: 'LAPORAN TARGET DAN CAPAIAN PROGRAM INOVASI 2026\nTotal Indikator Terpenuhi: 23 / 23 Indikator\nProduk Digital Unggulan: 12 Aplikasi Terimplementasi\nRata-rata Capaian Pengembangan Sekolah: 95,9%'
                     },
                     {
                         id: 'doc-demo-6',
-                        title: 'Dokumentasi Peluncuran EduPreneur Mart & Lab Hidroponik',
+                        title: 'Dokumentasi Peluncuran Sudagaran Smart Ecosystem & Talk to Hanna',
                         category: 'Dokumentasi foto dan bukti pendukung',
-                        date: '2025-09-28',
-                        notes: 'Foto dokumentasi peresmian unit kewirausahaan siswa bersama Komite Sekolah.',
-                        fileName: 'Foto_Peresmian_Inovasi_Sekolah.png',
+                        date: '2026-03-20',
+                        notes: 'Foto dokumentasi pengenalan aplikasi Sudagaran Pay, Smart-PMB, Mutqin, dan AI Talk to Hanna kepada warga sekolah.',
+                        fileName: 'Foto_Peluncuran_Inovasi_Sudagaran.png',
                         fileType: 'image/png',
                         fileSize: 64500,
                         isDemo: true,
-                        url: 'https://placehold.co/800x480/0f2347/60a5fa?text=Dokumentasi+Inovasi+Sekolah'
+                        url: 'https://placehold.co/800x480/0f2347/60a5fa?text=Sudagaran+Smart+Ecosystem'
                     }
                 ]
             };
@@ -1653,6 +1869,26 @@
                         }
                         if (parsed.schoolProfile.approvalDate === undefined) {
                             parsed.schoolProfile.approvalDate = '';
+                            migrated = true;
+                        }
+                        // Migrasi otomatis ke 23 program inovasi SD Muhammadiyah Sudagaran Wonosobo (seluruh 23 indikator)
+                        if (!parsed.sdmPrograms23Seeded) {
+                            const isOnlyOldDemo = parsed.programs.length === 0 ||
+                                parsed.programs.every(p => String(p.id || '').startsWith('prog-demo-'));
+                            if (isOnlyOldDemo) {
+                                parsed.programs = getSdmInnovationPrograms();
+                            } else {
+                                const existingIds = new Set(parsed.programs.map(p => p.id));
+                                const existingNames = new Set(parsed.programs.map(p => (p.name || '').trim().toLowerCase()));
+                                const missing = getSdmInnovationPrograms().filter(p =>
+                                    !existingIds.has(p.id) && !existingNames.has(p.name.trim().toLowerCase())
+                                );
+                                if (missing.length > 0) {
+                                    parsed.programs = [...missing, ...parsed.programs];
+                                }
+                            }
+                            parsed.sdmProgramsSeeded = true;
+                            parsed.sdmPrograms23Seeded = true;
                             migrated = true;
                         }
                         appState = parsed;
@@ -3323,6 +3559,63 @@
          * 8. VIEW 3: KATEGORI PENILAIAN (4 PILAR & 23 INDIKATOR)
          * =====================================================================
          */
+        async function seedSdmProgramsToMatrix() {
+            const presets = getSdmInnovationPrograms();
+            const isOnlyOldDemo = appState.programs.length > 0 &&
+                appState.programs.every(p => String(p.id || '').startsWith('prog-demo-'));
+
+            let addedList = [];
+            if (isOnlyOldDemo) {
+                appState.programs = presets.map(p => ({ ...p }));
+                addedList = appState.programs;
+            } else {
+                const existingIds = new Set(appState.programs.map(p => p.id));
+                const existingNames = new Set(appState.programs.map(p => (p.name || '').trim().toLowerCase()));
+                addedList = presets.filter(p =>
+                    !existingIds.has(p.id) && !existingNames.has(p.name.trim().toLowerCase())
+                ).map(p => ({ ...p }));
+                if (addedList.length > 0) {
+                    appState.programs = [...addedList, ...appState.programs];
+                }
+            }
+
+            appState.sdmProgramsSeeded = true;
+            appState.sdmPrograms23Seeded = true;
+            saveState(false);
+            renderActiveView();
+
+            if (isCloudConfigured()) {
+                const toSync = addedList.length > 0 ? addedList : appState.programs.filter(p => String(p.id || '').startsWith('prog-sdm-'));
+                setButtonLoading('btn-seed-sdm-programs', true, 'Menyinkronkan 23 Program...');
+                try {
+                    await gasRequest('POST', {
+                        action: 'bulkImport',
+                        data: { programs: toSync.map(mapLocalProgramToGas) }
+                    });
+                    cloudStatus.connected = true;
+                    cloudStatus.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    showToast(
+                        addedList.length > 0
+                            ? `${addedList.length} program baru ditambahkan & seluruh 23 program SDM disinkronkan ke Spreadsheet.`
+                            : `Seluruh 23 program inovasi SDM sudah lengkap & tersinkronisasi ke Spreadsheet.`,
+                        'success'
+                    );
+                } catch (err) {
+                    showToast('Program masuk ke Matriks lokal, gagal kirim ke Spreadsheet: ' + err.message, 'error');
+                } finally {
+                    setButtonLoading('btn-seed-sdm-programs', false);
+                    updateSyncStatusUI();
+                }
+            } else {
+                showToast(
+                    addedList.length > 0
+                        ? `${addedList.length} program baru berhasil dimasukkan ke Matriks (23/23 indikator terpenuhi).`
+                        : 'Seluruh 23 program inovasi SDM sudah lengkap di dalam Matriks.',
+                    'success'
+                );
+            }
+        }
+
         function renderCategoriesView() {
             let totalIndicators = 0;
             let coveredIndicators = 0;
@@ -3351,10 +3644,16 @@
                                         ${matched.length > 0 ? `
                                             <div class="flex flex-wrap gap-1.5 mt-1.5">
                                                 ${matched.map(m => `
-                                                    <button onclick="openProgramDetail('${escapeHtml(m.id)}')" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 text-[11px] text-slate-700 hover:text-blue-700 transition-colors max-w-full">
-                                                        <span class="truncate max-w-[200px]">${escapeHtml(m.name)}</span>
-                                                        <span class="font-bold text-blue-600 tabular-nums shrink-0">${m.progress}%</span>
-                                                    </button>
+                                                    <div class="inline-flex items-center rounded-lg bg-slate-100/90 border border-slate-200/70 overflow-hidden max-w-full">
+                                                        <button onclick="openProgramDetail('${escapeHtml(m.id)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 hover:bg-blue-50 text-[11px] text-slate-700 hover:text-blue-700 transition-colors max-w-full">
+                                                            <span class="w-1.5 h-1.5 rounded-full ${m.status === 'Terlaksana' ? 'bg-emerald-500' : (m.status === 'Sedang Berjalan' ? 'bg-amber-500' : 'bg-rose-500')} shrink-0"></span>
+                                                            <span class="truncate max-w-[220px] sm:max-w-[340px] font-medium">${escapeHtml(m.name)}</span>
+                                                            <span class="font-bold text-blue-600 tabular-nums shrink-0">${m.progress}%</span>
+                                                        </button>
+                                                        <button onclick="openSingleProgramPrintPreview('${escapeHtml(m.id)}')" class="px-2 py-1 border-l border-slate-200/80 text-slate-500 hover:bg-navy-900 hover:text-white text-[10px] transition-colors" title="Cetak Program A4">
+                                                            <i class="fa-solid fa-print"></i>
+                                                        </button>
+                                                    </div>
                                                 `).join('')}
                                             </div>
                                         ` : `<p class="text-[11px] text-slate-400 mt-0.5">Belum ada program pada indikator ini</p>`}
