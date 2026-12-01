@@ -2694,7 +2694,7 @@
             categories: { title: 'Kategori Penilaian', subtitle: 'Pemetaan 4 bidang utama dan 23 sub-indikator pengembangan sekolah' },
             documents: { title: 'Manajemen Dokumen', subtitle: 'Unggah, kelompokkan, pratinjau, dan unduh arsip resmi sekolah' },
             reports: { title: 'Laporan & Grafik', subtitle: 'Analisis capaian otomatis, filter periode, dan cetak PDF A4' },
-            settings: { title: 'Pengaturan & Backup', subtitle: 'Identitas sekolah, dan backup JSON LocalStorage' }
+            settings: { title: 'Pengaturan & Backup', subtitle: 'Identitas sekolah, kop laporan A4, dan backup JSON LocalStorage' }
         };
 
         function navigateTo(viewId) {
@@ -4417,9 +4417,8 @@
                             </div>
                         </div>
                         <div class="text-right shrink-0">
-                            <span class="inline-block px-2.5 py-0.5 rounded bg-navy-950 text-white text-[10px] font-bold uppercase">Laporan A4</span>
-                            <p class="text-xs font-bold text-navy-900 mt-1">${escapeHtml(prof.period)}</p>
-                            <p class="text-[10px] text-slate-400">Dicetak: ${todayStr}</p>
+                            <p class="text-xs font-bold text-navy-900">${escapeHtml(prof.period)}</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Dicetak: ${todayStr}</p>
                         </div>
                     </div>
 
@@ -4604,9 +4603,8 @@
                             </div>
                         </div>
                         <div class="text-right shrink-0">
-                            <span class="inline-block px-2.5 py-0.5 rounded bg-navy-950 text-white text-[10px] font-bold uppercase">Laporan Program A4</span>
-                            <p class="text-xs font-bold text-navy-900 mt-1">${escapeHtml(prof.period)}</p>
-                            <p class="text-[10px] text-slate-400">Dicetak: ${todayStr}</p>
+                            <p class="text-xs font-bold text-navy-900">${escapeHtml(prof.period)}</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Dicetak: ${todayStr}</p>
                         </div>
                     </div>
 
